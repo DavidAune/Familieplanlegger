@@ -6,10 +6,18 @@ import { hentData, lagre } from "../kjerne/lager.js";
 import { finnOppskrift, alleOppskrifter } from "../data/oppskrifter.js";
 import { ukensDatoer, ymd, dagerMellom, fraYmd } from "../kjerne/dato.js";
 
+/**
+ * Markerer at dagen bevisst er tømt. Uten dette ville
+ * standardmiddagen for ukedagen dukket opp igjen med én gang.
+ */
+export const INGEN_MIDDAG = "-";
+
 /** Rett-id for en ukedag (valgt middag, ellers standard for ukedagen). */
 export function middagForDag(dag) {
   const d = hentData();
-  return d.middager[dag] || d.innst.standardMiddag[dag] || "";
+  const valgt = d.middager[dag];
+  if (valgt === INGEN_MIDDAG) return "";
+  return valgt || d.innst.standardMiddag[dag] || "";
 }
 
 /** Setter middag for en ukedag og fører den inn i historikken. */
@@ -29,7 +37,7 @@ export function settMiddag(dag, rettId) {
 export function fjernMiddag(dag) {
   const d = hentData();
   const dato = ymd(ukensDatoer()[dag]);
-  d.middager[dag] = "";
+  d.middager[dag] = INGEN_MIDDAG;
   d.middagshistorikk = (d.middagshistorikk || []).filter((h) => h.dato !== dato);
   lagre();
 }

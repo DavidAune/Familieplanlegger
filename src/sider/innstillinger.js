@@ -23,6 +23,7 @@ import { hentKalender, parseICS, lagreEvents } from "../tjenester/ical.js";
 import { sendForslag } from "../tjenester/forslag.js";
 import { hentAvganger } from "../tjenester/buss.js";
 import { fasteRader } from "../funksjoner/faste.js";
+import { INGEN_MIDDAG } from "../funksjoner/middag.js";
 import { settTema, settStorskjerm } from "../ui/tema.js";
 import { gaaTil } from "../kjerne/ruter.js";
 
@@ -785,7 +786,11 @@ export function tegn(rot) {
         )
         .join("");
     velger.addEventListener("change", () =>
-      oppdater((data) => (data.innst.standardMiddag[i] = velger.value), "middag"),
+      oppdater((data) => {
+        data.innst.standardMiddag[i] = velger.value;
+        // Har dagen vært bevisst tømt, skal den nye standarden vises igjen.
+        if (data.middager[i] === INGEN_MIDDAG) data.middager[i] = "";
+      }, "middag"),
     );
     standardMiddag.append(felt(dag, velger));
   });

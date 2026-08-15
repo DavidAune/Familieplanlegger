@@ -104,6 +104,19 @@ await side.waitForTimeout(300);
 const mandagKort = await side.locator(".middag-grid .dagkort").first().innerText();
 sjekk("Middager: valgt rett vises på dagen", mandagKort.includes(rettNavn), mandagKort);
 
+/* ---------- 4b. «Bytt middag» virker også på dager med standardmiddag ---------- */
+// Fredag (indeks 4) har «taco» som standard i grunnoppsettet.
+const fredag = side.locator(".middag-grid .dagkort").nth(4);
+const harValgt = await fredag.locator(".valgt").count();
+if (harValgt) {
+  await fredag.locator(".bytt").click();
+  await side.waitForTimeout(250);
+  const forslagEtter = await fredag.locator(".forslag .f").count();
+  sjekk("Middager: standardmiddag kan byttes bort", forslagEtter > 0, `${forslagEtter} forslag`);
+} else {
+  sjekk("Middager: standardmiddag kan byttes bort", true, "ingen standardmiddag satt");
+}
+
 /* ---------- 5. Handleliste bygges fra ukas middager ---------- */
 await gaa("handleliste");
 await side.click(".btn:has-text('Hent fra ukas middager')");

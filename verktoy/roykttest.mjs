@@ -75,6 +75,9 @@ for (const sti of SIDER) {
   await side.waitForTimeout(350);
   const innhold = await side.evaluate(() => document.querySelector("#app-main")?.innerText?.trim() || "");
   if (innhold.length < 10) feil.push(`[tomt] Siden «${sti}» har nesten ikke innhold`);
+  // Fanger opp node.append(null), som skriver ut teksten "null" på siden
+  if (/(^|\s)(null|undefined|NaN|\[object Object\])(\s|$)/.test(innhold))
+    feil.push(`[rusk] Siden «${sti}» viser «null», «undefined» eller lignende som tekst`);
   const nyeFeil = feil.length - forFeil;
   console.log(`${nyeFeil ? "✗" : "✓"} ${sti}${nyeFeil ? ` (${nyeFeil} feil)` : ""}`);
   if (!nyeFeil) ok++;

@@ -2,7 +2,7 @@
    Familie – medlemmer, bursdager og litt morsom statistikk.
    ============================================================ */
 
-import { el, esc } from "../kjerne/dom.js";
+import { el, esc, tilfoy } from "../kjerne/dom.js";
 import { toast } from "../kjerne/toast.js";
 import { bekreft, visModal } from "../kjerne/modal.js";
 import { hentData, lagre, oppdater, abonner } from "../kjerne/lager.js";
@@ -130,7 +130,8 @@ export function tegn(rot) {
         toast(`${m.navn} fjernet`);
       });
 
-      kort.append(
+      tilfoy(
+        kort,
         el("div", { class: "medlem-topp" }, [emoji, navn]),
         farger,
         el("div", { class: "felt" }, [el("label", {}, "Rolle"), rolle]),

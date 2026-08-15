@@ -47,6 +47,18 @@ export function el(tag, attr = {}, barn = null) {
   return n;
 }
 
+/**
+ * Legger til barn og hopper over null/false/undefined.
+ * (node.append(null) ville skrevet ut teksten "null".)
+ */
+export function tilfoy(node, ...barn) {
+  barn.flat().forEach((b) => {
+    if (b === null || b === undefined || b === false) return;
+    node.append(b instanceof Node ? b : document.createTextNode(String(b)));
+  });
+  return node;
+}
+
 /** Tømmer et element for innhold. */
 export function tom(node) {
   while (node.firstChild) node.removeChild(node.firstChild);

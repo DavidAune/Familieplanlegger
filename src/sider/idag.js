@@ -4,7 +4,7 @@
    det som skjer i morgen.
    ============================================================ */
 
-import { el, autoHoyde } from "../kjerne/dom.js";
+import { el, autoHoyde, tilfoy } from "../kjerne/dom.js";
 import { hentData, lagreStille, abonner } from "../kjerne/lager.js";
 import {
   UKEDAGER,
@@ -68,7 +68,8 @@ export function tegn(rot) {
     .then(([idagVarsel, imorgenVarsel]) => {
       if (idagVarsel) {
         vaerBoks.innerHTML = "";
-        vaerBoks.append(
+        tilfoy(
+          vaerBoks,
           el("div", { class: "hero-emoji" }, idagVarsel.emoji),
           el("div", { class: "hero-temp" }, `${idagVarsel.temp}°`),
           el("div", { class: "hero-vaertekst" }, idagVarsel.tekst || ""),
