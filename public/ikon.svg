@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Familieplanlegger">
+  <rect width="512" height="512" rx="96" fill="#3E6B52"/>
+  <path d="M256 104 L416 232 H376 V392 H296 V296 H216 V392 H136 V232 H96 Z" fill="#F7F3EB"/>
+  <circle cx="256" cy="196" r="26" fill="#F4D04A"/>
+</svg>

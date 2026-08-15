@@ -1,0 +1,158 @@
+/* ============================================================
+   Designtokens – farger, radius, skygger, typografi
+
+   Lys modus er standard. Mørk modus slås på med
+   <html data-tema="mork">, eller "auto" som følger systemet.
+
+   Merk: den mørke paletten står to steder (for "mork" og for
+   "auto" i mørkt system). Endrer du den ene, endre begge.
+   ============================================================ */
+
+:root {
+  /* Flater og tekst */
+  --pap: #f7f3eb;
+  --pap2: #fffdf8;
+  --flate: #ffffff;
+  --hover: #fffcef;
+  --ink: #2b2a27;
+  --ink2: #6c6a63;
+  --linje: #e6dfd2;
+  --linje-sterk: #d6cdba;
+
+  /* Merkefarger */
+  --skog: #3e6b52;
+  --skog-lys: #6e9b7e;
+  --skog-bg: #e8f0e9;
+  --paa-merke: #ffffff; /* tekst oppå skog/amber-flater */
+  --hero-fra: #3e6b52;
+  --hero-til: #6e9b7e;
+  --amber: #c98a3b;
+  --amber-bg: #fbf1e2;
+  --gul: #ffe680;
+  --gul-m: #f4d04a;
+  --gul-tekst: #6a5400;
+  --tape: rgba(255, 255, 255, 0.5);
+  --rod: #c0563e;
+  --rod-bg: #fbe6e0;
+  --gronn-ok: #2c7a3f;
+  --gronn-ok-bg: #e2f2e4;
+  --lilla: #7e5bb5;
+  --lilla-bg: #f3eefa;
+  --bla-bg: #eef2f7;
+  --bla-tekst: #46607e;
+
+  /* Personfarger (standard – kan overstyres per medlem) */
+  --p-david: #3b6ea5;
+  --p-maria: #b5527a;
+  --p-josefine: #7e5bb5;
+  --p-john: #2fa39a;
+  --p-pernille: #e08a5b;
+
+  /* Form */
+  --r: 16px;
+  --r-liten: 10px;
+  --sk: 0 2px 8px rgba(60, 50, 30, 0.08), 0 1px 2px rgba(60, 50, 30, 0.06);
+  --sk2: 0 8px 28px rgba(60, 50, 30, 0.16);
+  --font: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+
+  /* Layout */
+  --maks-bredde: 1500px;
+  --side-luft: clamp(12px, 3vw, 26px);
+
+  color-scheme: light;
+}
+
+/* ---------- Mørk modus (valgt manuelt) ---------- */
+:root[data-tema="mork"] {
+  --pap: #161815;
+  --pap2: #202320;
+  --flate: #262a25;
+  --hover: #2e332c;
+  --ink: #ece7dc;
+  --ink2: #a29e93;
+  --linje: #363a34;
+  --linje-sterk: #474c44;
+
+  --skog: #7fb894;
+  --skog-lys: #5c8c6e;
+  --skog-bg: #26372c;
+  --paa-merke: #10201a;
+  --hero-fra: #2a4a38;
+  --hero-til: #3c6a51;
+  --amber: #dfa45c;
+  --amber-bg: #35291a;
+  --gul: #574c22;
+  --gul-m: #c9a93a;
+  --gul-tekst: #f3e2a8;
+  --tape: rgba(255, 255, 255, 0.12);
+  --rod: #e0806a;
+  --rod-bg: #3a231d;
+  --gronn-ok: #7fc08f;
+  --gronn-ok-bg: #22331f;
+  --lilla: #b399e0;
+  --lilla-bg: #2c2740;
+  --bla-bg: #232c37;
+  --bla-tekst: #a8c4e0;
+
+  --p-david: #7aa8d8;
+  --p-maria: #dd8fae;
+  --p-josefine: #b399e0;
+  --p-john: #5fcfc6;
+  --p-pernille: #efaa82;
+
+  --sk: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sk2: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
+
+/* ---------- Mørk modus (følger systemet) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root[data-tema="auto"] {
+    --pap: #161815;
+    --pap2: #202320;
+    --flate: #262a25;
+    --hover: #2e332c;
+    --ink: #ece7dc;
+    --ink2: #a29e93;
+    --linje: #363a34;
+    --linje-sterk: #474c44;
+
+    --skog: #7fb894;
+    --skog-lys: #5c8c6e;
+    --skog-bg: #26372c;
+    --paa-merke: #10201a;
+    --hero-fra: #2a4a38;
+    --hero-til: #3c6a51;
+    --amber: #dfa45c;
+    --amber-bg: #35291a;
+    --gul: #574c22;
+    --gul-m: #c9a93a;
+    --gul-tekst: #f3e2a8;
+    --tape: rgba(255, 255, 255, 0.12);
+    --rod: #e0806a;
+    --rod-bg: #3a231d;
+    --gronn-ok: #7fc08f;
+    --gronn-ok-bg: #22331f;
+    --lilla: #b399e0;
+    --lilla-bg: #2c2740;
+    --bla-bg: #232c37;
+    --bla-tekst: #a8c4e0;
+
+    --p-david: #7aa8d8;
+    --p-maria: #dd8fae;
+    --p-josefine: #b399e0;
+    --p-john: #5fcfc6;
+    --p-pernille: #efaa82;
+
+    --sk: 0 2px 8px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --sk2: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+    color-scheme: dark;
+  }
+}
+
+/* Stor visning – for kjøkkenbrett eller skjerm på veggen */
+:root[data-storskjerm="1"] {
+  font-size: 20px;
+}

@@ -1,0 +1,318 @@
+/* ============================================================
+   I dag-siden
+   ============================================================ */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: center;
+  background: linear-gradient(135deg, var(--hero-fra), var(--hero-til));
+  color: #fff;
+  border-radius: var(--r);
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: var(--sk);
+  margin-bottom: 18px;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-dag {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.hero-dato {
+  font-size: 15px;
+  opacity: 0.9;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.hero-fokus {
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--r-liten);
+  padding: 10px 14px;
+  max-width: 640px;
+}
+
+.hero-fokus label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  margin-bottom: 2px;
+}
+
+.hero-fokus textarea {
+  width: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  min-height: 28px;
+  outline: none;
+}
+
+.hero-fokus textarea::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.hero-vaer {
+  text-align: center;
+  min-width: 150px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--r-liten);
+  padding: 14px 18px;
+}
+
+.hero-emoji {
+  font-size: 52px;
+  line-height: 1;
+}
+
+.hero-temp {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.hero-vaertekst {
+  font-size: 14px;
+  opacity: 0.92;
+  font-weight: 700;
+}
+
+.hero-vaermeta,
+.hero-imorgen {
+  font-size: 12px;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+
+/* ---------- Rutenett ---------- */
+.idag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.idag-kolonne {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kort-topp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* ---------- Dagens plan ---------- */
+.plan-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-person {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linje);
+}
+
+.plan-person:last-child {
+  border-bottom: none;
+}
+
+.plan-navn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 14px;
+  min-width: 108px;
+  border-left: 4px solid var(--linje);
+  padding-left: 8px;
+}
+
+.plan-emoji {
+  font-size: 18px;
+}
+
+.plan-innslag {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.plan-oppf {
+  font-size: 15px;
+}
+
+.plan-oppf .tid,
+.plan-event .tid {
+  color: var(--skog);
+  font-weight: 800;
+  font-size: 13px;
+  margin-right: 5px;
+}
+
+.plan-event {
+  background: var(--lilla-bg);
+  border: none;
+  border-left: 3px solid var(--lilla);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.plan-rediger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  opacity: 0.4;
+  padding: 2px 4px;
+}
+
+.plan-rediger:hover {
+  opacity: 1;
+}
+
+/* ---------- Middag ---------- */
+.middag-stor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  background: var(--skog-bg);
+  border: none;
+  border-radius: var(--r-liten);
+  padding: 18px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+
+.middag-stor .em {
+  font-size: 46px;
+  line-height: 1;
+}
+
+.middag-stor .nv {
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--skog);
+  text-align: center;
+}
+
+.middag-stor .ti {
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.middag-imorgen {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink2);
+  text-align: center;
+}
+
+/* ---------- Transport ---------- */
+.transport-rad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linje);
+  cursor: pointer;
+  gap: 10px;
+}
+
+.transport-rad:last-child {
+  border-bottom: none;
+}
+
+.transport-navn {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.transport-verdi {
+  color: var(--skog);
+  font-weight: 800;
+}
+
+/* ---------- Status ---------- */
+.status-rad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linje);
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+}
+
+button.status-rad {
+  cursor: pointer;
+}
+
+.status-rad:last-child {
+  border-bottom: none;
+}
+
+.status-verdi {
+  font-weight: 800;
+  color: var(--skog);
+  white-space: nowrap;
+}
+
+.status-verdi.haster {
+  color: var(--rod);
+}
+
+/* ---------- Beskjed ---------- */
+.beskjed-kort textarea {
+  width: 100%;
+  border: 1px dashed var(--amber);
+  border-radius: var(--r-liten);
+  padding: 10px;
+  resize: none;
+  font-size: 16px;
+  background: var(--flate);
+  color: var(--ink);
+}

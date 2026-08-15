@@ -1,0 +1,23 @@
+{
+  "name": "Familieplanlegger",
+  "short_name": "Familien",
+  "description": "Ukeplan, middager, handleliste og oppgaver for hele familien.",
+  "start_url": "./index.html#/idag",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F3EB",
+  "theme_color": "#3E6B52",
+  "lang": "no",
+  "icons": [
+    { "src": "./ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ukeplan", "url": "./index.html#/ukeplan" },
+    { "name": "Handleliste", "url": "./index.html#/handleliste" },
+    { "name": "Middager", "url": "./index.html#/middager" }
+  ]
+}

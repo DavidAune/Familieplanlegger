@@ -1,0 +1,19 @@
+{
+  "name": "familieplanlegger",
+  "private": true,
+  "version": "5.0.0",
+  "type": "module",
+  "description": "Familieplanlegger – ukeplan, middager, handleliste og oppgaver for familien",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js",
+    "test:nettleser": "npm run build && node verktoy/roykttest.mjs && node verktoy/funksjonstest.mjs",
+    "skjermbilder": "npm run build && node verktoy/skjermbilder.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1",
+    "vite": "^5.4.11"
+  }
+}

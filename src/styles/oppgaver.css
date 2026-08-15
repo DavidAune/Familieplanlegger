@@ -1,0 +1,277 @@
+/* ============================================================
+   Oppgaver og rydding
+   ============================================================ */
+
+.barne-faner {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.barne-fane {
+  background: var(--flate);
+  border: 2px solid var(--linje);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  color: var(--ink2);
+}
+
+.barne-fane.aktiv {
+  border-width: 2px;
+  background: var(--pap2);
+}
+
+.jos-topp {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.jos-topp .avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--lilla);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.jos-hjelp {
+  font-size: 14px;
+  color: var(--ink2);
+  margin: 0;
+}
+
+.sparegris {
+  margin-left: auto;
+  background: linear-gradient(135deg, var(--gul), var(--gul-m));
+  border-radius: 18px;
+  padding: 14px 22px;
+  text-align: center;
+  box-shadow: var(--sk);
+}
+
+.sparegris .em {
+  font-size: 30px;
+}
+
+.sparegris .bel {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--gul-tekst);
+}
+
+.sparegris .lab {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gul-tekst);
+  text-transform: uppercase;
+}
+
+/* ---------- Oppgavekort ---------- */
+.oppgave-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.oppgave {
+  background: var(--flate);
+  border: 2px solid var(--linje);
+  border-radius: 16px;
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  transition: 0.15s;
+}
+
+.oppgave:hover {
+  border-color: var(--lilla);
+}
+
+.oppgave.gjort {
+  background: var(--skog-bg);
+  border-color: var(--skog);
+}
+
+.oppgave .boks {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 2px solid var(--linje);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--flate);
+}
+
+.oppgave.gjort .boks {
+  background: var(--skog);
+  border-color: var(--skog);
+  color: var(--paa-merke);
+}
+
+.oppgave .navn {
+  flex: 1;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.oppgave .navn .liten {
+  font-size: 12px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+
+.oppgave .hoyre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oppgave .kr {
+  background: var(--gul);
+  color: var(--gul-tekst);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 15px;
+  min-width: 52px;
+  text-align: center;
+}
+
+.oppgave .minus {
+  background: var(--flate);
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--ink2);
+}
+
+.oppgave .slett {
+  background: none;
+  border: none;
+  color: var(--ink2);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ---------- Rydding ---------- */
+.rydde-info {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.rydde-info .ib {
+  flex: 1;
+  min-width: 180px;
+  padding: 16px;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.ib.frist {
+  background: var(--skog-bg);
+}
+
+.ib.frist.denne {
+  background: linear-gradient(135deg, var(--hero-fra), var(--hero-til));
+  color: #fff;
+}
+
+.ib .stor {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ib .lab {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.ib.pengar {
+  background: var(--gul);
+  color: var(--gul-tekst);
+}
+
+.rydde-steg {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: s;
+}
+
+.rydde-steg li {
+  counter-increment: s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--flate);
+  border: 1px solid var(--linje);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.rydde-steg li::before {
+  content: counter(s);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lilla);
+  color: var(--paa-merke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.rydde-steg li.ok {
+  background: var(--skog-bg);
+  text-decoration: line-through;
+  color: var(--ink2);
+}
+
+.rydde-steg li.ok::before {
+  background: var(--skog);
+  content: "✓";
+}
+
+.rydde-bunn {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Familieplanlegger</title>
+<style>
+  :root{
+    --pap:#F7F3EB;--pap2:#FFFDF8;--ink:#2B2A27;--ink2:#6C6A63;--linje:#E6DFD2;
+    --skog:#3E6B52;--skog-lys:#6E9B7E;--skog-bg:#E8F0E9;--amber:#C98A3B;
+    --gul:#FFE680;--gul-m:#F4D04A;--rod:#C0563E;--rod-bg:#FBE6E0;
+    --p-david:#3B6EA5;--p-maria:#B5527A;--p-josefine:#7E5BB5;--p-john:#2FA39A;--p-pernille:#E08A5B;
+    --r:16px;--sk:0 2px 8px rgba(60,50,30,.08),0 1px 2px rgba(60,50,30,.06);--sk2:0 8px 28px rgba(60,50,30,.16);
+    --font:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--pap);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.45}
+  h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.01em}
+  button{font-family:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+
+  header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#FFFDF8,#FBF6EC);border-bottom:1px solid var(--linje);padding:10px clamp(12px,3vw,28px) 0}
+  .toprad{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .merke{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .merke .logo{font-size:26px}
+  .merke h1{font-size:clamp(20px,2.4vw,26px)}
+  .dato{color:var(--ink2);font-weight:700;font-size:15px}
+  .klokke{color:var(--skog);font-weight:800;font-variant-numeric:tabular-nums}
+  .jos-badge{background:var(--p-josefine);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;box-shadow:var(--sk)}
+  .topp-knapper{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .sondag-btn{background:var(--amber);color:#fff;border:none;border-radius:999px;padding:11px 18px;font-weight:800;cursor:pointer;font-size:15px;box-shadow:var(--sk);display:flex;align-items:center;gap:8px}
+  .sondag-btn:hover{filter:brightness(1.05)}
+
+  nav.faner{display:flex;gap:4px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  nav.faner button{background:transparent;border:none;border-bottom:3px solid transparent;padding:12px 16px;font-size:16px;font-weight:800;color:var(--ink2);cursor:pointer;white-space:nowrap;border-radius:10px 10px 0 0}
+  nav.faner button:hover{background:#fff7ea}
+  nav.faner button.aktiv{color:var(--skog);border-bottom-color:var(--skog);background:var(--skog-bg)}
+
+  main{padding:clamp(12px,3vw,26px);max-width:1500px;margin:0 auto}
+  .side{display:none}
+  .side.aktiv{display:block;animation:inn .25s ease}
+  @keyframes inn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .kort{background:var(--pap2);border:1px solid var(--linje);border-radius:var(--r);box-shadow:var(--sk)}
+  .seksjon-tittel{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:0 0 8px}
+
+  .fokusrad{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:780px){.fokusrad{grid-template-columns:1fr}}
+  .fokusboks{padding:14px 16px;border-radius:var(--r)}
+  .fokusboks.fokus{background:linear-gradient(135deg,var(--skog),var(--skog-lys));color:#fff;border:none}
+  .fokusboks.beskjed{background:#fff;border:1px dashed var(--amber)}
+  .fokusboks label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin-bottom:4px}
+  .fokusboks textarea{width:100%;border:none;background:transparent;resize:none;color:inherit;font-size:19px;font-weight:800;line-height:1.3;min-height:30px;outline:none}
+  .fokusboks.beskjed textarea{font-weight:600;font-size:16px}
+  .fokusboks textarea::placeholder{color:rgba(255,255,255,.6)}
+  .fokusboks.beskjed textarea::placeholder{color:#bbb}
+
+  .uke-verktoy{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+
+  .ukeplan-wrap{display:grid;grid-template-columns:1fr 310px;gap:16px;align-items:start}
+  @media(max-width:1080px){.ukeplan-wrap{grid-template-columns:1fr}}
+
+  .uketabell{width:100%;border-collapse:separate;border-spacing:0;background:var(--pap2);border-radius:var(--r);overflow:hidden;box-shadow:var(--sk);border:1px solid var(--linje)}
+  .uketabell th,.uketabell td{border-right:1px solid var(--linje);border-bottom:1px solid var(--linje);vertical-align:top;padding:0}
+  .uketabell th:last-child,.uketabell td:last-child{border-right:none}
+  .uketabell thead th{background:#F1EADB;position:sticky;top:0;padding:10px 8px;text-align:center;font-size:14px;font-weight:800;color:var(--ink)}
+  .uketabell thead th.idag{background:var(--skog);color:#fff}
+  .uketabell thead th .ukedag{display:block;font-size:15px}
+  .uketabell thead th .dnum{display:block;font-size:12px;font-weight:700;opacity:.7}
+  .radnavn{background:#FBF6EC;font-weight:800;font-size:13px;color:var(--ink2);padding:10px 10px !important;width:120px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;position:sticky;left:0;z-index:2}
+  .uketabell td.idag-col{background:#FCFBF6}
+  .vaer-celle{padding:8px 6px;text-align:center}
+  .vaer-emoji{font-size:26px;line-height:1}
+  .vaer-temp{font-weight:800;font-size:16px}
+  .vaer-meta{font-size:11px;color:var(--ink2);line-height:1.3;margin-top:2px}
+  .vaer-tekst{font-size:11px;color:var(--ink2)}
+
+  .cellebtn{width:100%;min-height:46px;border:none;background:transparent;text-align:left;padding:7px 8px;cursor:pointer;display:flex;flex-direction:column;gap:4px;font:inherit;color:var(--ink)}
+  .cellebtn:hover{background:#FFFCEF;box-shadow:inset 0 0 0 2px var(--gul-m)}
+  .celle-dod{padding:10px;text-align:center;color:#d3cab9;font-weight:800}
+  .oppf{font-size:14px;line-height:1.25;display:block}
+  .oppf .tid,.evt .tid{color:var(--skog);font-weight:800;font-size:13px;margin-right:3px}
+  .celle-tom{color:#d8cfbe;font-size:20px;font-weight:800}
+  .cellebtn:hover .celle-tom{color:var(--skog-lys)}
+  .mor-merke{display:inline-block;background:#F0E9F7;color:var(--p-josefine);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;font-style:italic}
+  .skole-merke{display:inline-block;background:#EEF2F7;color:#46607e;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+  .fri-merke{display:inline-block;background:var(--rod-bg);color:var(--rod);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+  .evt{display:block;font-size:14px;line-height:1.3;background:#F3EEFA;border-left:3px solid var(--p-josefine);border-radius:4px;padding:3px 6px;margin:2px 0;cursor:pointer}
+  .evt:hover{background:#E9E1F5}
+  .evt .kal-tag,.evt .spond-tag{font-size:9px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:3px;vertical-align:middle}
+  .evt .kal-tag{background:#dfeaf5;color:#46607e}
+  .evt .spond-tag{background:#FFE2D2;color:#b5532a}
+  .evt .naa-tag{font-size:9px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:3px;background:var(--skog);color:#fff}
+  .evt .imorgen-tag{font-size:9px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:3px;background:var(--gul-m);color:#6a5400}
+
+  .middag-celle .lenke{display:block;padding:8px 9px;font-size:15px;font-weight:800;color:var(--skog);cursor:pointer;text-align:left;background:none;border:none;width:100%}
+  .middag-celle .lenke:hover{text-decoration:underline}
+  .mangler{display:inline-block;background:var(--rod-bg);color:var(--rod);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin:8px}
+
+  .hoyrekol{display:flex;flex-direction:column;gap:16px}
+  .modul{position:relative}
+  .dra{font-size:12px;font-weight:800;color:var(--ink2);cursor:grab;padding:2px 6px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;opacity:.55;user-select:none;margin-bottom:4px}
+  .dra:hover{opacity:1;background:#f2ead9}
+  .dra:active{cursor:grabbing}
+  .modul.drar{opacity:.4}
+  .modul.drar *{pointer-events:none}
+
+  .postit{background:var(--gul);border-radius:4px;padding:18px 16px 16px;box-shadow:var(--sk2);transform:rotate(-1.4deg);position:relative}
+  .postit::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(2deg);width:74px;height:22px;background:rgba(255,255,255,.5);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+  .postit h3{font-size:18px;margin-bottom:10px;color:#6a5400;font-family:var(--font)}
+  .postit ul{list-style:none;margin:0;padding:0}
+  .postit li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,.12)}
+  .postit li input{margin-top:3px;width:18px;height:18px;accent-color:var(--amber);cursor:pointer}
+  .postit li span{flex:1;font-size:15px;font-weight:700;color:#4a3d00}
+  .postit li span.ferdig{text-decoration:line-through;opacity:.5}
+  .postit li .x{background:none;border:none;color:#9a7b00;cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+  .postit .legg{display:flex;gap:6px;margin-top:10px}
+  .postit .legg input{flex:1;border:none;border-radius:6px;padding:8px;background:rgba(255,255,255,.6)}
+  .postit .legg button{background:#6a5400;color:#fff;border:none;border-radius:6px;padding:8px 12px;font-weight:800;cursor:pointer}
+
+  .bussboks,.byvaer-boks,.bildeplan-boks{padding:14px 16px}
+  .bussboks h3,.byvaer-boks h3,.bildeplan-boks h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .busslinje{background:var(--skog);color:#fff;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .avgang{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linje)}
+  .avgang:last-child{border-bottom:none}
+  .avgang .tid{font-weight:800;font-size:17px;min-width:52px}
+  .avgang .dest{flex:1;font-size:14px;color:var(--ink2)}
+  .avgang .rt{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px}
+  .rt.bra{background:#E2F2E4;color:#2c7a3f}
+  .rt.sein{background:var(--rod-bg);color:var(--rod)}
+  .oppdatert{font-size:11px;color:var(--ink2);margin-top:8px}
+
+  .byrad{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--linje)}
+  .byrad:last-child{border-bottom:none}
+  .byrad .em{font-size:24px;width:30px;text-align:center}
+  .byrad .navn{flex:1;font-weight:800;font-size:15px}
+  .byrad .temp{font-weight:800;font-size:17px;min-width:46px;text-align:right}
+  .byrad .liten{font-size:12px;color:var(--ink2);min-width:74px;text-align:right}
+
+  .bildeplan-boks img{width:100%;border-radius:10px;display:block;margin-bottom:8px;border:1px solid var(--linje)}
+  .bildeplan-tom{color:var(--ink2);font-size:13px}
+
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .mini-kort{padding:16px}
+  .hjemme-rad{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--linje);flex-wrap:wrap}
+  .hjemme-rad input[type=checkbox]{width:18px;height:18px;accent-color:var(--skog);cursor:pointer;flex-shrink:0}
+  .hjemme-rad .t{flex:1;min-width:120px;font-size:15px;font-weight:700}
+  .hjemme-rad .t.ferdig{text-decoration:line-through;color:var(--ink2);font-weight:400}
+  .hjemme-rad .ansv{border:1px solid var(--linje);border-radius:8px;padding:6px;font-size:13px;font-weight:700}
+  .hjemme-rad .frist{border:1px solid var(--linje);border-radius:8px;padding:6px;font-size:13px;width:140px}
+  .hjemme-rad .x{background:none;border:none;color:var(--ink2);cursor:pointer;font-size:16px}
+  .liste-rad{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--linje)}
+  .liste-rad input[type=checkbox]{width:18px;height:18px;accent-color:var(--skog);cursor:pointer;flex-shrink:0}
+  .liste-rad .t{flex:1;font-size:15px}
+  .liste-rad .t.ferdig{text-decoration:line-through;color:var(--ink2)}
+  .liste-rad .x{background:none;border:none;color:var(--ink2);cursor:pointer;font-size:16px}
+  .kilde-tag{background:var(--skog-bg);color:var(--skog);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800}
+  .legg-rad{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .legg-rad input,.legg-rad select{flex:1;min-width:110px;border:1px solid var(--linje);border-radius:8px;padding:9px}
+  .legg-rad button{background:var(--skog);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer}
+  .pakke-faner{display:flex;gap:6px;margin-bottom:10px}
+  .pakke-faner button{flex:1;border:1px solid var(--linje);background:#fff;border-radius:8px;padding:8px;font-weight:800;cursor:pointer;color:var(--ink2)}
+  .pakke-faner button.aktiv{background:var(--skog-bg);color:var(--skog);border-color:var(--skog-lys)}
+
+  .meny-galleri{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .menykort{background:#fff;border:1px solid var(--linje);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .menykort h4{font-size:17px;margin:0}
+  .menykort .note{font-size:13px;color:var(--ink2)}
+  .menykort ol{margin:0;padding-left:20px;font-size:14px}
+  .menykort ol li{padding:1px 0}
+  .menykort .ute{background:var(--gul);color:#6a5400;border-radius:999px;padding:0 7px;font-size:11px;font-weight:800;margin-left:4px}
+  .menykort .frokost{font-size:13px;background:var(--skog-bg);border-radius:10px;padding:8px;color:var(--skog);font-weight:700}
+
+  .middag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .dagkort{padding:14px;display:flex;flex-direction:column;gap:8px}
+  .dagkort.idag{outline:2px solid var(--skog)}
+  .dagkort h3{font-size:16px;display:flex;justify-content:space-between;align-items:center}
+  .dagkort .valgt{background:var(--skog-bg);border-radius:10px;padding:10px;text-align:center}
+  .dagkort .valgt .em{font-size:34px}
+  .dagkort .valgt .nv{font-weight:800;color:var(--skog)}
+  .dagkort .bytt{background:none;border:none;color:var(--ink2);font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline}
+  .forslag{display:flex;flex-direction:column;gap:6px}
+  .forslag .f{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--linje);border-radius:10px;padding:8px;cursor:pointer;text-align:left;width:100%;font-size:14px;font-weight:700}
+  .forslag .f:hover{border-color:var(--skog-lys);background:#fafdf9}
+  .forslag .f .em{font-size:22px}
+  .sunn-merke{display:inline-block;background:#E2F2E4;color:#2c7a3f;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+
+  .meny-topp{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .btn{background:var(--skog);color:#fff;border:none;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer;box-shadow:var(--sk)}
+  .btn.sek{background:#fff;color:var(--skog);border:1px solid var(--skog-lys)}
+  .btn.amber{background:var(--amber);color:#fff}
+  .btn.rod{background:var(--rod);color:#fff}
+  .btn.liten{padding:8px 12px;font-size:14px}
+  .btn:hover{filter:brightness(1.04)}
+
+  .opp-galleri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+  .opp-kort{background:#fff;border:1px solid var(--linje);border-radius:12px;padding:12px;text-align:center;cursor:pointer;position:relative}
+  .opp-kort:hover{border-color:var(--skog-lys);box-shadow:var(--sk)}
+  .opp-kort .em{font-size:40px}
+  .opp-kort .nv{font-weight:800;font-size:14px;margin-top:4px}
+  .opp-kort .ti{font-size:12px;color:var(--ink2)}
+  .opp-kort .sunn-merke{position:absolute;top:8px;right:8px}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(40,35,25,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-bg.vis{display:flex}
+  .modal{background:var(--pap2);border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--sk2)}
+  .modal-topp{background:linear-gradient(135deg,var(--skog),var(--skog-lys));color:#fff;padding:22px;text-align:center;position:relative}
+  .modal-topp .em{font-size:60px;line-height:1}
+  .modal-topp h2{font-size:24px;margin-top:6px}
+  .modal-topp .meta{font-size:14px;opacity:.92;margin-top:4px}
+  .modal-topp .lukk{position:absolute;top:14px;right:16px;background:rgba(255,255,255,.25);border:none;color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer}
+  .modal-inn{padding:20px}
+  .porsjon{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:16px}
+  .porsjon button{width:38px;height:38px;border-radius:50%;border:1px solid var(--skog-lys);background:#fff;color:var(--skog);font-size:22px;font-weight:800;cursor:pointer}
+  .porsjon .ant{font-weight:800;font-size:18px;min-width:120px;text-align:center}
+  .modal h4{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);margin:16px 0 8px}
+  .ing-liste{list-style:none;margin:0;padding:0}
+  .ing-liste li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--linje);font-size:15px}
+  .ing-liste li .m{font-weight:800;color:var(--skog)}
+  .frem{margin:0;padding-left:20px}
+  .frem li{padding:5px 0;font-size:15px}
+  .modal-knapper{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .modal-knapper .btn{flex:1;min-width:160px;justify-content:center;text-align:center}
+  .dagvelg{width:100%;padding:10px;border:1px solid var(--linje);border-radius:10px;margin-bottom:6px}
+  .evt-info p{margin:6px 0;font-size:15px}
+  .evt-info .lab{font-weight:800;color:var(--ink2);font-size:12px;text-transform:uppercase}
+
+  .chips-edit{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .chip{background:var(--skog-bg);color:var(--skog);border:none;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:800;cursor:pointer}
+  .chip:hover{background:var(--skog);color:#fff}
+  .chip.reise{background:#E7EEF6;color:var(--p-david)}
+  .chip.reise:hover{background:var(--p-david);color:#fff}
+  .entry-rad{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .entry-rad .tid-inp{width:120px;border:1px solid var(--linje);border-radius:8px;padding:9px}
+  .entry-rad .tekst-inp,.entry-rad .hvem-sel{flex:1;border:1px solid var(--linje);border-radius:8px;padding:9px}
+  .entry-rad .x{background:none;border:none;color:var(--ink2);font-size:18px;cursor:pointer}
+  .ingen-oppf{color:var(--ink2);font-size:14px;margin-bottom:10px}
+
+  .jos-topp{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .jos-topp .avatar{width:54px;height:54px;border-radius:50%;background:var(--p-josefine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800}
+  .sparegris{margin-left:auto;background:linear-gradient(135deg,#FFE680,#F4C84A);border-radius:18px;padding:14px 22px;text-align:center;box-shadow:var(--sk)}
+  .sparegris .em{font-size:30px}
+  .sparegris .bel{font-size:30px;font-weight:800;color:#6a5400}
+  .sparegris .lab{font-size:12px;font-weight:800;color:#6a5400;text-transform:uppercase}
+
+  .oppgave-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .oppgave{background:#fff;border:2px solid var(--linje);border-radius:16px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;transition:.15s}
+  .oppgave:hover{border-color:var(--p-josefine)}
+  .oppgave.gjort{background:var(--skog-bg);border-color:var(--skog)}
+  .oppgave .boks{width:38px;height:38px;border-radius:10px;border:2px solid var(--linje);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;background:#fff}
+  .oppgave.gjort .boks{background:var(--skog);border-color:var(--skog)}
+  .oppgave .navn{flex:1;font-weight:800;font-size:16px}
+  .oppgave .navn .liten{font-size:12px;color:var(--ink2);font-weight:600}
+  .oppgave .hoyre{display:flex;align-items:center;gap:8px}
+  .oppgave .kr{background:var(--gul);color:#6a5400;border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;min-width:52px;text-align:center}
+  .oppgave .minus{background:#fff;border:1px solid var(--linje);border-radius:8px;width:32px;height:32px;font-size:18px;font-weight:800;cursor:pointer;color:var(--ink2)}
+  .oppgave .slett{background:none;border:none;color:var(--ink2);font-size:18px;cursor:pointer}
+  .jos-hjelp{font-size:14px;color:var(--ink2);margin:0 0 12px}
+
+  .rydde-info{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .rydde-info .ib{flex:1;min-width:180px;padding:16px;border-radius:16px;text-align:center}
+  .ib.frist{background:var(--skog-bg)}
+  .ib.frist.denne{background:linear-gradient(135deg,var(--skog),var(--skog-lys));color:#fff}
+  .ib .stor{font-size:22px;font-weight:800}
+  .ib .lab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+  .ib.pengar{background:var(--gul);color:#6a5400}
+  .rydde-steg{list-style:none;margin:0;padding:0;counter-reset:s}
+  .rydde-steg li{counter-increment:s;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linje);border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer;font-size:17px;font-weight:700}
+  .rydde-steg li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--p-josefine);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+  .rydde-steg li.ok{background:var(--skog-bg);text-decoration:line-through;color:var(--ink2)}
+  .rydde-steg li.ok::before{background:var(--skog);content:"✓"}
+  .rydde-bunn{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  .innst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .innst-kort{padding:16px}
+  .innst-kort.bred{grid-column:1/-1}
+  .innst-kort h3{font-size:16px;margin-bottom:10px}
+  .felt{margin-bottom:10px}
+  .felt label{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:3px}
+  .felt input,.felt select,.felt textarea{width:100%;border:1px solid var(--linje);border-radius:8px;padding:9px}
+  .felt textarea{min-height:64px;resize:vertical}
+  .hjelp{font-size:12px;color:var(--ink2);margin-top:3px}
+  .status-linje{font-size:13px;font-weight:700;padding:8px 10px;border-radius:8px;margin:6px 0}
+  .status-ok{background:#E2F2E4;color:#2c7a3f}
+  .status-feil{background:var(--rod-bg);color:var(--rod)}
+  .faste-rad,.fri-rad{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;align-items:center}
+  .faste-rad select,.faste-rad input,.fri-rad input{border:1px solid var(--linje);border-radius:8px;padding:8px}
+  .faste-rad .ft{flex:1;min-width:120px}
+  .fri-rad .fa{flex:1;min-width:140px}
+  .faste-rad .x,.fri-rad .x{background:none;border:none;color:var(--ink2);font-size:18px;cursor:pointer}
+
+  .sondag-henting{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .sh-rad{display:flex;gap:8px;align-items:center}
+  .sh-dag{width:38px;font-weight:800;color:var(--ink2)}
+  .sh-tid{width:110px;border:1px solid var(--linje);border-radius:8px;padding:8px}
+  .sh-hvem{flex:1;border:1px solid var(--linje);border-radius:8px;padding:8px}
+
+  @media print{
+    header,nav.faner,.bussboks,.byvaer-boks,.topp-knapper,.fokusboks.beskjed,.uke-verktoy,.dra{display:none !important}
+    .side{display:none !important}
+    #side-ukeplan{display:block !important}
+    .ukeplan-wrap{grid-template-columns:1fr}
+    .postit{transform:none;box-shadow:none;border:1px solid #ccc}
+    body{background:#fff;font-size:12px}
+  }
+  .skjult{display:none !important}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;box-shadow:var(--sk2);opacity:0;transition:.25s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="toprad">
+    <div class="merke">
+      <span class="logo">🏡</span>
+      <div>
+        <h1>Familieplanlegger</h1>
+        <div class="dato"><span id="datoTekst"></span> · <span class="klokke" id="klokke"></span></div>
+      </div>
+      <span class="jos-badge skjult" id="josBadge">👧 Josefine er hjemme</span>
+    </div>
+    <div class="topp-knapper">
+      <button class="sondag-btn" id="sondagBtn">🗓️ Søndagsplanlegging</button>
+      <button class="btn sek" onclick="window.print()">🖨️ Skriv ut</button>
+    </div>
+  </div>
+  <nav class="faner" id="faner">
+    <button data-side="ukeplan" class="aktiv">📅 Ukeplan</button>
+    <button data-side="middager">🍽️ Middager</button>
+    <button data-side="arbeid">💰 Josefine – oppgaver</button>
+    <button data-side="rydding">🧹 Josefine – rydding</button>
+    <button data-side="innstillinger">⚙️ Innstillinger</button>
+  </nav>
+</header>
+
+<main>
+  <!-- UKEPLAN -->
+  <section class="side aktiv" id="side-ukeplan">
+    <div class="fokusrad">
+      <div class="fokusboks fokus"><label>⭐ Dagens fokus</label><textarea id="dagensFokus" rows="1" placeholder="Hva er det viktigste i dag?"></textarea></div>
+      <div class="fokusboks beskjed"><label>💬 Ukens beskjed til familien</label><textarea id="ukeBeskjed" rows="1" placeholder="Skriv en beskjed alle bør se …"></textarea></div>
+    </div>
+    <div class="uke-verktoy">
+      <button class="btn sek liten" id="settFasteBtn">➕ Sett inn faste aktiviteter</button>
+      <button class="btn sek liten" id="oppdaterKalBtn">🔄 Oppdater Josefines kalender</button>
+      <span class="hjelp" style="margin:0">Trykk på en rute for å skrive og velge klokkeslett. Dra ⠿ for å flytte moduler.</span>
+    </div>
+    <div class="ukeplan-wrap">
+      <div style="overflow-x:auto"><table class="uketabell" id="uketabell"></table></div>
+      <div class="hoyrekol" id="hoyrekol">
+        <div class="modul" data-modul="huskeliste">
+          <div class="dra" draggable="true">⠿ flytt</div>
+          <div class="postit"><h3>📌 Huskeliste</h3><ul id="postitListe"></ul><div class="legg"><input id="postitInput" placeholder="Nytt punkt …" /><button id="postitLegg">＋</button></div></div>
+        </div>
+        <div class="modul" data-modul="buss">
+          <div class="dra" draggable="true">⠿ flytt</div>
+          <div class="kort bussboks"><h3><span class="busslinje" id="bussLinjeNr">10</span> Buss mot sentrum<br><span style="font-weight:600;font-size:13px;color:var(--ink2)">fra <span id="bussStoppNavn">Utleirmarka</span></span></h3><div id="bussListe"><div class="oppdatert">Henter avganger …</div></div><div class="oppdatert" id="bussOppdatert"></div></div>
+        </div>
+        <div class="modul" data-modul="byvaer">
+          <div class="dra" draggable="true">⠿ flytt</div>
+          <div class="kort byvaer-boks"><h3>🌤️ Vær i Norge i dag</h3><div id="byvaerListe"></div></div>
+        </div>
+        <div class="modul" data-modul="bildeplan">
+          <div class="dra" draggable="true">⠿ flytt</div>
+          <div class="kort bildeplan-boks"><h3>📸 Søndagens bildeplan</h3><div id="bildeplanInnhold"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="mini-grid" id="miniGrid">
+      <div class="modul" data-modul="hjemme">
+        <div class="dra" draggable="true">⠿ flytt</div>
+        <div class="kort mini-kort"><p class="seksjon-tittel">🧦 Hvem gjør hva hjemme?</p><div id="hjemmeListe"></div><div class="legg-rad"><input id="hjemmeInput" placeholder="Oppgave (f.eks. tøyvask)" /><button id="hjemmeLegg">＋ Legg til</button></div><div class="hjelp">Ansvarlig settes til Maria som standard – endre ved behov.</div></div>
+      </div>
+      <div class="modul" data-modul="pakke">
+        <div class="dra" draggable="true">⠿ flytt</div>
+        <div class="kort mini-kort"><p class="seksjon-tittel">🎒 Pakkeliste</p><div class="pakke-faner" id="pakkeFaner"><button data-p="tur" class="aktiv">Tur</button><button data-p="trening">Trening</button><button data-p="barnehage">Barnehage</button></div><div id="pakkeListe"></div><div class="legg-rad"><input id="pakkeInput" placeholder="Legg til ting …" /><button id="pakkeLegg">＋</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MIDDAGER -->
+  <section class="side" id="side-middager">
+    <div class="meny-topp">
+      <div><h2>Middagsplan</h2><p style="color:var(--ink2);margin:4px 0 0">Velg middag per dag, eller bruk en ferdig ukesmeny. Trykk på en rett for oppskrift.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label style="display:flex;align-items:center;gap:6px;font-weight:800;color:var(--ink2);font-size:14px"><input type="checkbox" id="kunSunne" style="width:18px;height:18px;accent-color:var(--skog)"> 🥗 Vis kun sunne</label><button class="btn amber" id="handleBtn">🛒 Lag handleliste fra uka</button></div>
+    </div>
+    <div class="kort mini-kort" style="margin-bottom:18px"><p class="seksjon-tittel">🧑‍🍳 Ferdige ukesmenyer (delte råvarer, mindre svinn)</p><div class="meny-galleri" id="menyGalleri"></div></div>
+    <div class="middag-grid" id="middagGrid"></div>
+    <div class="kort mini-kort" style="margin-top:18px"><p class="seksjon-tittel">📚 Alle oppskrifter</p><div class="opp-galleri" id="oppGalleri"></div></div>
+    <div class="kort mini-kort" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center"><p class="seksjon-tittel" style="margin:0">🛒 Handleliste</p><button class="btn sek liten" id="tommHandle">Tøm avkryssede</button></div><div id="handleListe" style="margin-top:10px"></div><div class="legg-rad"><input id="handleInput" placeholder="Legg til vare …" /><button id="handleLegg">＋</button></div></div>
+  </section>
+
+  <!-- OPPGAVER -->
+  <section class="side" id="side-arbeid">
+    <div class="jos-topp"><div class="avatar">J</div><div><h2 id="josNavn1">Josefines oppgaver</h2><p class="jos-hjelp">Trykk på en oppgave hver gang den er gjort 👍 (kan gjøres flere ganger)</p></div><div class="sparegris"><div class="em">🐷</div><div class="bel"><span id="josSum">0</span> kr</div><div class="lab">Opptjent</div></div></div>
+    <div class="oppgave-grid" id="oppgaveGrid"></div>
+    <div class="meny-topp" style="margin-top:18px"><div class="legg-rad" style="margin:0;flex:1;max-width:520px"><input id="nyOppgaveNavn" placeholder="Ny oppgave (f.eks. Vanne blomster)" /><input id="nyOppgaveKr" type="number" min="0" placeholder="kr" style="max-width:90px;flex:0 0 90px" /><button id="leggOppgave">Legg til</button></div><button class="btn rod" id="nullstillUke">↺ Nullstill ukas opptjening</button></div>
+  </section>
+
+  <!-- RYDDING -->
+  <section class="side" id="side-rydding">
+    <div class="jos-topp"><div class="avatar">🧹</div><div><h2>Oppskrift på rydding av rommet</h2><p class="jos-hjelp">Trykk deg gjennom stegene. Klar innen fristen = 25 kr 🎉</p></div></div>
+    <div class="rydde-info"><div class="ib frist" id="ryddeFristBoks"><div class="lab">Neste frist</div><div class="stor" id="ryddeFrist">–</div></div><div class="ib pengar"><div class="lab">Belønning</div><div class="stor">25 kr</div></div></div>
+    <ol class="rydde-steg" id="ryddeSteg"></ol>
+    <div class="rydde-bunn"><button class="btn" id="ryddeFullfor">✅ Marker rommet som ryddet</button><button class="btn sek" id="ryddeNullstill">↺ Start på nytt</button><span id="ryddeStatus" style="font-weight:800;color:var(--skog)"></span></div>
+  </section>
+
+  <!-- INNSTILLINGER -->
+  <section class="side" id="side-innstillinger">
+    <h2 style="margin-bottom:14px">Innstillinger</h2>
+    <div class="innst-grid">
+      <div class="kort innst-kort bred">
+        <h3>📅 Josefines kalender (Spond / iCal)</h3>
+        <div class="felt"><label>Kalender-URL (iCal/ICS-lenke)</label><input id="setKalUrl" placeholder="https://… .ics" /><div class="hjelp">Fra Spond, Google, Apple, Outlook – «abonner»/«del kalender»-lenke som ender på .ics.</div></div>
+        <div class="felt"><label>CORS-proxy (valgfritt, ofte nødvendig)</label><input id="setKalProxy" placeholder="f.eks. https://corsproxy.io/?url=" /><div class="hjelp">Mange feeds (inkl. Spond) blokkerer direkte henting fra nettleser. En proxy foran URL-en løser det som regel. La stå tom for å prøve direkte.</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sek liten" id="kalHentBtn">🔄 Hent fra URL nå</button>
+          <label class="btn sek liten" style="cursor:pointer">📁 Last opp .ics-fil<input type="file" id="kalFil" accept=".ics,text/calendar" class="skjult" /></label>
+          <button class="btn sek liten rod" id="kalTomBtn">Fjern kalenderaktiviteter</button>
+        </div>
+        <div class="status-linje" id="kalStatus" style="margin-top:10px">Ingen kalender lastet ennå.</div>
+      </div>
+
+      <div class="kort innst-kort bred">
+        <h3>🏫 Skolerute (Josefine)</h3>
+        <p class="hjelp" style="margin-top:0">Hverdager uten fridag vises som «Skole». Fridager vises som «Fri – årsak». Det finnes ingen åpen, maskinlesbar feed fra Trondheim kommune som kan hentes direkte i nettleseren, så bruk forslaget under (kontrollér mot offisiell skolerute), eller importer/registrer selv.</p>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:800;color:var(--ink2);font-size:14px;margin-bottom:8px"><input type="checkbox" id="setVisSkole" style="width:18px;height:18px;accent-color:var(--skog)"> Vis «Skole»/«Fri» automatisk i Josefine-raden</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn sek liten" id="skoleTrondheim">📅 Sett inn Trondheim 2025/26 (antatt)</button>
+          <label class="btn sek liten" style="cursor:pointer">📥 Importer CSV/JSON<input type="file" id="skoleImport" accept=".csv,.json,text/csv,application/json" class="skjult" /></label>
+          <button class="btn sek liten rod" id="skoleTom">Tøm fridager</button>
+        </div>
+        <div id="friListe"></div>
+        <div class="fri-rad"><input type="date" id="nyFriDato"><input type="text" class="fa" id="nyFriAarsak" placeholder="Årsak (f.eks. Høstferie, Planleggingsdag)"><button class="btn liten" id="leggFri">＋ Legg til fridag</button></div>
+        <div class="felt" style="margin-top:14px"><label>Lenke til skolerute-PDF (åpnes i ny fane)</label><div style="display:flex;gap:6px"><input id="setSkolePdfLenke" placeholder="https://… skolerute.pdf" /><button class="btn sek liten" id="aapnePdfLenke">Åpne</button></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <label class="btn sek liten" style="cursor:pointer">📄 Last opp PDF<input type="file" id="skolePdfFil" accept="application/pdf" class="skjult" /></label>
+          <button class="btn sek liten" id="aapnePdfFil">Åpne lagret PDF</button>
+          <label class="btn sek liten" style="cursor:pointer">🖼️ Last opp bildeplan<input type="file" id="bildeplanFil" accept="image/*" class="skjult" /></label>
+          <button class="btn sek liten rod" id="bildeplanFjern">Fjern bilde</button>
+        </div>
+        <div class="status-linje" id="skoleFilStatus" style="margin-top:10px">Ingen filer lagret.</div>
+      </div>
+
+      <div class="kort innst-kort"><h3>👨‍👩‍👧‍👦 Familiemedlemmer</h3><div id="medlemFelt"></div><div class="hjelp">Navn vises i ukeplanen.</div></div>
+
+      <div class="kort innst-kort">
+        <h3>💡 Send forslag til appen</h3>
+        <div class="felt"><label>Ditt navn (valgfritt)</label><input id="forslagNavn" placeholder="David" /></div>
+        <div class="felt"><label>Forslag / ønske</label><textarea id="forslagTekst" placeholder="Skriv hva du ønsker forbedret …"></textarea></div>
+        <button class="btn" id="forslagSend">📨 Send forslag</button>
+        <div class="felt" style="margin-top:12px"><label>Web3Forms access key (for autosending)</label><input id="setWeb3" placeholder="lim inn nøkkel for autosend" /></div>
+        <div class="hjelp">Går til david.e.aune@gmail.com. Med gratis nøkkel fra web3forms.com (knyttet til e-posten) sendes det automatisk. Uten nøkkel åpnes et e-postutkast. Lagres også lokalt.</div>
+      </div>
+
+      <div class="kort innst-kort">
+        <h3>💡 Forslag i redigereren</h3>
+        <div class="felt"><label>🌳 Uteaktiviteter</label><textarea id="setUteakt"></textarea></div>
+        <div class="felt"><label>⚽ Josefines fritid</label><textarea id="setFritid"></textarea></div>
+        <div class="felt"><label>🧑 David</label><textarea id="setDavid"></textarea></div>
+        <div class="felt"><label>🧑 Maria</label><textarea id="setMaria"></textarea></div>
+        <div class="felt"><label>👶 John & Pernille</label><textarea id="setBarn"></textarea></div>
+        <div class="hjelp">Ett forslag per linje. «Reise» hos David gir ferdig mal.</div>
+      </div>
+
+      <div class="kort innst-kort"><h3>🔁 Faste ukentlige aktiviteter</h3><div id="fasteListe"></div><button class="btn sek liten" id="leggFast" style="margin-top:6px">＋ Legg til fast</button><div class="hjelp">Settes inn med «Sett inn faste aktiviteter».</div></div>
+
+      <div class="kort innst-kort">
+        <h3>🚌 Buss (Entur)</h3>
+        <div class="felt"><label>Linjenummer</label><input id="setBussLinje" /></div>
+        <div class="felt"><label>Holdeplass-ID (stopPlace)</label><input id="setStopId" placeholder="NSR:StopPlace:xxxxx" /><div class="hjelp">Tom = slår opp «Utleirmarka» automatisk.</div></div>
+        <div class="felt"><label>Søkenavn for holdeplass</label><input id="setStopSok" placeholder="Utleirmarka" /></div>
+        <div class="felt"><label>Skjul retninger som inneholder</label><input id="setSkjulRetning" placeholder="Okstad, Kroppanmarka" /><div class="hjelp">Kommaseparert. Viser kun avganger mot sentrum.</div></div>
+        <button class="btn sek liten" id="bussTestBtn">Test/oppdater buss</button>
+      </div>
+
+      <div class="kort innst-kort"><h3>🍽️ Standardmiddager per ukedag</h3><div id="setStandardMiddag"></div><div class="hjelp">Vises som «valgt» hvis ingen annen er satt.</div></div>
+
+      <div class="kort innst-kort"><h3>💾 Data</h3><div style="display:flex;flex-direction:column;gap:8px"><button class="btn sek" id="eksportBtn">⬇️ Eksporter som JSON</button><label class="btn sek" style="text-align:center;cursor:pointer">⬆️ Importer fra JSON<input type="file" id="importFil" accept="application/json" class="skjult" /></label><button class="btn rod" id="nullstillAlt">🗑️ Nullstill ALL data</button></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- Oppskrift-modal -->
+<div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-topp"><button class="lukk" id="modalLukk">✕</button><div class="em" id="mEm">🍽️</div><h2 id="mNavn"></h2><div class="meta" id="mMeta"></div></div><div class="modal-inn"><div class="porsjon"><button id="mMinus">−</button><span class="ant"><span id="mAnt">4</span> porsjoner</span><button id="mPluss">＋</button></div><h4>Ingredienser</h4><ul class="ing-liste" id="mIng"></ul><h4>Fremgangsmåte</h4><ol class="frem" id="mFrem"></ol><div class="modal-knapper"><select class="dagvelg skjult" id="mDagVelg"></select></div><div class="modal-knapper"><button class="btn" id="mVelgDag">✓ Velg denne</button><button class="btn amber" id="mLeggHandle">🛒 Til handleliste</button></div></div></div></div>
+
+<!-- Celle-editor -->
+<div class="modal-bg" id="celleBg"><div class="modal" style="max-width:480px"><div class="modal-topp" id="celleTopp"><button class="lukk" id="celleLukk">✕</button><h2 id="celleTittel"></h2><div class="meta">Velg forslag, skriv selv, og sett klokkeslett</div></div><div class="modal-inn"><div class="chips-edit" id="celleChips"></div><div id="celleEntries"></div><button class="btn sek liten" id="celleLeggLinje" style="margin-top:4px">＋ Legg til linje</button><div class="modal-knapper"><button class="btn" id="celleFerdig">Ferdig</button></div></div></div></div>
+
+<!-- Event-detalj -->
+<div class="modal-bg" id="evtBg"><div class="modal" style="max-width:440px"><div class="modal-topp" style="background:linear-gradient(135deg,var(--p-josefine),#9D7BC8)"><button class="lukk" id="evtLukk">✕</button><div class="em" id="evtEm">📅</div><h2 id="evtTittel"></h2><div class="meta" id="evtKilde"></div></div><div class="modal-inn evt-info" id="evtInn"></div></div></div>
+
+<!-- Søndagsplanlegging -->
+<div class="modal-bg" id="sondagBg"><div class="modal"><div class="modal-topp" style="background:linear-gradient(135deg,var(--amber),#E0A85B)"><button class="lukk" id="sondagLukk">✕</button><div class="em">🗓️</div><h2>Søndagsplanlegging</h2><div class="meta">Gjør neste uke klar – steg for steg</div></div><div class="modal-inn" id="sondagInnhold"></div></div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ===== FAMILIEPLANLEGGER v4 ===== */
+const UKEDAGER=["Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"];
+const UKEDAG_KORT=["Man","Tir","Ons","Tor","Fre","Lør","Søn"];
+const LAGER_NOKKEL="familieplanlegger_v1";
+const KEY_BILDE="fp_bildeplan", KEY_PDF="fp_skolepdf";
+const TRH={lat:63.4305,lon:10.3951};
+const ET_CLIENT="david-familieplanlegger";
+const FORSLAG_EPOST="david.e.aune@gmail.com";
+const BYER=[{n:"Trondheim",lat:63.4305,lon:10.3951},{n:"Oslo",lat:59.9139,lon:10.7522},{n:"Stavanger",lat:58.9700,lon:5.7331},{n:"Bergen",lat:60.3913,lon:5.3221},{n:"Tromsø",lat:69.6492,lon:18.9553},{n:"Bodø",lat:67.2804,lon:14.4049}];
+const FOTBALL_RE=/kamp|trening|fotball|cup|turnering/i;
+
+const OPPSKRIFTER=[
+  {id:"taco",navn:"Taco",em:"🌮",tid:25,base:4,sunn:false,ing:[["Tortilla/lefser",8,"stk"],["Kjøttdeig",400,"g"],["Tacokrydder",1,"pose"],["Mais",1,"boks"],["Agurk",1,"stk"],["Tomat",2,"stk"],["Revet ost",150,"g"],["Salat",0.5,"hode"],["Rømme",1,"beger"]],frem:["Brun kjøttdeigen.","Tilsett tacokrydder + litt vann, småkok 5 min.","Kutt grønnsaker.","Alle lager sin egen."]},
+  {id:"pizza",navn:"Hjemmelaget pizza",em:"🍕",tid:30,base:4,sunn:false,ing:[["Pizzabunn (ferdig)",2,"stk"],["Tomatsaus",1,"boks"],["Revet ost",250,"g"],["Skinke",150,"g"],["Paprika",1,"stk"],["Sopp",100,"g"]],frem:["Ovn 250°C.","Smør tomatsaus på bunnene.","Fordel ost og topping.","Stek 8–10 min."]},
+  {id:"fiskeburger",navn:"Fiskeburger",em:"🍔",tid:25,base:4,sunn:true,ing:[["Fiskeburger/fiskekaker",4,"stk"],["Grovt hamburgerbrød",4,"stk"],["Salat",4,"blad"],["Tomat",1,"stk"],["Agurk",0.5,"stk"],["Remulade",4,"ss"]],frem:["Stek fiskeburgerne 3–4 min på hver side.","Rist brødene lett.","Legg på salat, tomat, agurk og remulade."]},
+  {id:"kjottboller",navn:"Kjøttboller med poteter",em:"🍲",tid:30,base:4,sunn:true,ing:[["Kjøttboller",500,"g"],["Poteter",8,"stk"],["Brun saus",1,"pose"],["Erter",200,"g"],["Gulrot",2,"stk"],["Tyttebær",2,"ss"]],frem:["Kok poteter og gulrot.","Varm kjøttbollene.","Lag brun saus.","Server med erter og tyttebær."]},
+  {id:"bolognese",navn:"Pasta bolognese",em:"🍝",tid:30,base:4,sunn:false,ing:[["Spaghetti",350,"g"],["Kjøttdeig",400,"g"],["Tomatsaus/passata",1,"boks"],["Løk",1,"stk"],["Hvitløk",1,"fedd"],["Revet ost",80,"g"]],frem:["Kok spaghetti.","Brun kjøttdeig med løk.","Tilsett tomatsaus, småkok 10 min.","Server med ost."]},
+  {id:"lakspasta",navn:"Laks med pasta og pesto",em:"🐟",tid:25,base:4,sunn:true,ing:[["Laksefilet",400,"g"],["Pasta",350,"g"],["Pesto (uten koriander)",3,"ss"],["Rømme/fløte",2,"dl"],["Brokkoli",1,"hode"]],frem:["Kok pasta, ha i brokkoli siste 4 min.","Stek laksen 3–4 min per side.","Bland pesto og rømme.","Vend sammen, legg laks på toppen."]},
+  {id:"lasagne",navn:"Rask lasagne",em:"🧀",tid:30,base:4,sunn:false,ing:[["Lasagneplater",9,"stk"],["Kjøttdeig",400,"g"],["Tomatsaus",1,"boks"],["Hvit ostesaus (ferdig)",1,"beger"],["Revet ost",150,"g"]],frem:["Brun kjøttdeig, rør inn tomatsaus.","Legg lag i form.","Topp med ost.","Stek 20 min på 200°C."]},
+  {id:"hamburger",navn:"Hamburgere",em:"🍔",tid:25,base:4,sunn:false,ing:[["Hamburgere",4,"stk"],["Hamburgerbrød",4,"stk"],["Ost i skiver",4,"stk"],["Salat",4,"blad"],["Tomat",1,"stk"],["Dressing",4,"ss"]],frem:["Stek burgerne 3–4 min per side.","Smelt ost på siste minutt.","Rist brødene.","Sett sammen."]},
+  {id:"polser",navn:"Pølser og potetstappe",em:"🌭",tid:20,base:4,sunn:false,ing:[["Pølser",8,"stk"],["Poteter",6,"stk"],["Smør",30,"g"],["Melk",1,"dl"],["Gulrot",2,"stk"]],frem:["Kok/stek pølsene (fint på bål/grill).","Lag potetstappe med smør og melk.","Server med gulrotstaver."]},
+  {id:"fiskepinner",navn:"Fiskepinner med poteter",em:"🐠",tid:25,base:4,sunn:true,ing:[["Fiskepinner",16,"stk"],["Poteter",8,"stk"],["Erter/gulrot",200,"g"],["Remulade",4,"ss"]],frem:["Stek fiskepinner i ovn.","Kok poteter og grønnsaker.","Server med remulade."]},
+  {id:"kyllingpasta",navn:"Kremet kyllingpasta",em:"🍗",tid:25,base:4,sunn:true,ing:[["Kyllingfilet",400,"g"],["Pasta",350,"g"],["Matfløte",3,"dl"],["Vårløk",2,"stk"],["Revet ost",80,"g"],["Brokkoli",1,"hode"]],frem:["Kok pasta.","Stek kylling i biter.","Hell over fløte, putre 5 min, smelt i ost.","Vend inn pasta og dampet brokkoli."]},
+  {id:"wraps",navn:"Kyllingwraps",em:"🌯",tid:25,base:4,sunn:true,ing:[["Tortillalefser",8,"stk"],["Kyllingfilet",400,"g"],["Salat",0.5,"hode"],["Agurk",1,"stk"],["Mais",1,"boks"],["Rømmedressing",1,"beger"]],frem:["Stek kyllingstrimler.","Kutt grønnsaker.","Fyll og rull lefsene."]},
+  {id:"tomatsuppe",navn:"Tomatsuppe med makaroni",em:"🍅",tid:20,base:4,sunn:true,ing:[["Tomatsuppe",1,"pk"],["Makaroni",150,"g"],["Kjøttboller (små)",250,"g"],["Grovt brød",4,"skiver"]],frem:["Lag tomatsuppe.","Kok makaroni og ha i.","Varm kjøttbollene i suppa.","Server med brød."]},
+  {id:"eggerore",navn:"Eggerøre med brød og bacon",em:"🍳",tid:15,base:4,sunn:false,ing:[["Egg",8,"stk"],["Melk",1,"dl"],["Bacon",150,"g"],["Grovt brød",8,"skiver"],["Smør",20,"g"]],frem:["Stek bacon sprøtt.","Visp egg + melk, stek rolig til eggerøre.","Server på ristet brød."]},
+  {id:"ovnslaks",navn:"Ovnsbakt laks med poteter & brokkoli",em:"🐟",tid:30,base:4,sunn:true,ing:[["Laksefilet",500,"g"],["Småpoteter",800,"g"],["Brokkoli",1,"hode"],["Sitron",0.5,"stk"],["Olivenolje",2,"ss"],["Smør",20,"g"]],frem:["Ovn 200°C.","Del potetene, vend i olje, stek 15 min.","Legg til laks og brokkoli, stek 12–15 min.","Dryp over sitron og smør."]},
+  {id:"kyllinggryte",navn:"Mild kyllinggryte med ris",em:"🍛",tid:30,base:4,sunn:true,ing:[["Kyllingfilet",450,"g"],["Ris",3,"dl"],["Paprika",1,"stk"],["Gulrot",2,"stk"],["Kokosmelk",1,"boks"],["Mild karri",1,"ts"],["Løk",1,"stk"]],frem:["Kok ris.","Stek kylling og løk.","Ha i grønnsaker og kokosmelk + litt karri.","Putre 12 min, server med ris."]},
+  {id:"fiskegrateng",navn:"Fiskegrateng med gulrot",em:"🥘",tid:30,base:4,sunn:true,ing:[["Hvit fisk",400,"g"],["Makaroni",200,"g"],["Melk",4,"dl"],["Egg",2,"stk"],["Revet ost",100,"g"],["Gulrot",2,"stk"]],frem:["Kok makaroni.","Lag enkel ostesaus av melk, egg og ost.","Bland med fisk, gulrot og makaroni.","Gratiner 15 min på 200°C."]},
+  {id:"gronnsakssuppe",navn:"Grønnsakssuppe med brød",em:"🥣",tid:25,base:4,sunn:true,ing:[["Gulrot",3,"stk"],["Potet",3,"stk"],["Purre",1,"stk"],["Buljong",1,"l"],["Fløte",1,"dl"],["Grovt brød",4,"skiver"],["Revet ost",80,"g"]],frem:["Kutt grønnsaker.","Kok i buljong 15 min.","Kjør glatt, rør inn litt fløte.","Server med ostebrød."]},
+  {id:"torskpotet",navn:"Torsk med potetmos og gulrot",em:"🐟",tid:25,base:4,sunn:true,ing:[["Torskefilet",500,"g"],["Poteter",8,"stk"],["Melk",1,"dl"],["Smør",30,"g"],["Gulrot",3,"stk"]],frem:["Kok poteter til mos.","Damp torsken 8–10 min.","Kok gulrotstaver.","Server med smeltet smør."]},
+  {id:"frittata",navn:"Frittata med skinke & grønnsaker",em:"🍳",tid:25,base:4,sunn:true,ing:[["Egg",8,"stk"],["Skinke",150,"g"],["Paprika",1,"stk"],["Squash",0.5,"stk"],["Revet ost",100,"g"],["Grovt brød",4,"skiver"]],frem:["Stek grønnsaker og skinke i panne.","Hell over sammenvispet egg.","Strø på ost, stek under lokk til fast.","Server med brød."]},
+  {id:"quesadilla",navn:"Quesadilla med kylling & mais",em:"🫓",tid:20,base:4,sunn:true,ing:[["Tortillalefser",8,"stk"],["Kyllingfilet",350,"g"],["Mais",1,"boks"],["Revet ost",200,"g"],["Paprika",1,"stk"],["Rømme",1,"beger"]],frem:["Stek kylling i biter.","Legg kylling, mais, paprika og ost på en lefse, legg en oppå.","Stek 2 min per side til osten smelter.","Del i båter, server med rømme."]},
+  {id:"fullkornpasta",navn:"Fullkornspasta med skjulte grønnsaker",em:"🍝",tid:30,base:4,sunn:true,ing:[["Fullkornspasta",350,"g"],["Kjøttdeig",400,"g"],["Tomatsaus",1,"boks"],["Gulrot",2,"stk"],["Squash",0.5,"stk"],["Revet ost",80,"g"]],frem:["Kok pasta.","Brun kjøttdeig.","Riv gulrot/squash fint, ha i med tomatsaus, putre 10 min.","Server med ost."]},
+  {id:"kyllingwok",navn:"Mild kyllingwok med ris",em:"🥢",tid:25,base:4,sunn:true,ing:[["Kyllingfilet",450,"g"],["Ris",3,"dl"],["Wokgrønnsaker",400,"g"],["Soyasaus (mild)",2,"ss"],["Hvitløk",1,"fedd"],["Olje",1,"ss"]],frem:["Kok ris.","Wok kylling til gjennomstekt.","Ha i grønnsaker og litt soya, wok 4–5 min.","Server med ris."]},
+  {id:"fiskesuppe",navn:"Mild kremet fiskesuppe",em:"🍲",tid:25,base:4,sunn:true,ing:[["Hvit fisk",400,"g"],["Poteter",4,"stk"],["Gulrot",2,"stk"],["Purre",1,"stk"],["Fiskebuljong",1,"l"],["Fløte",2,"dl"],["Grovt brød",4,"skiver"]],frem:["Kok potet og gulrot i buljong 12 min.","Ha i fløte og purre.","Legg i fiskebiter, trekk 5 min.","Server med brød."]}
+];
+const OPP_MAP=Object.fromEntries(OPPSKRIFTER.map(o=>[o.id,o]));
+
+const MENYER=[
+  {id:"a",navn:"Klassisk & enkel",note:"Deler kjøttdeig (man+tir) og kylling+ris (ons+tor) – kjøp én stor pakke av hver.",dager:["fullkornpasta","taco","kyllingwok","kyllinggryte","pizza","polser","ovnslaks"],utedag:5,frokost:"Helgefrokost: eggerøre med grovt brød (lør) · havregrøt med bær (søn)."},
+  {id:"b",navn:"Fisk & grønt",note:"Deler hvit fisk + gulrot (man/tir/søn) og kylling (ons+tor).",dager:["torskpotet","fiskegrateng","kyllingpasta","quesadilla","tomatsuppe","fiskeburger","fiskesuppe"],utedag:5,frokost:"Helgefrokost: yoghurt med müsli og bær (lør) · vafler (søn)."},
+  {id:"c",navn:"Variert familie",note:"Deler kjøttdeig + tomatsaus (man+tir) og kylling + grønnsaker (ons+tor).",dager:["bolognese","lasagne","kyllingwok","wraps","hamburger","polser","ovnslaks"],utedag:5,frokost:"Helgefrokost: pannekaker (lør) · egg & bacon (søn)."}
+];
+
+/* ---------- Standarddata ---------- */
+function tomUke(){return Array.from({length:7},()=>[]);}
+function transportStd(tid,hvem){return Array.from({length:7},(_,i)=> i<5?{tid,hvem}:{tid:"",hvem:""});}
+function standardData(){
+  return {
+    medlemmer:["David","Maria","Josefine","John","Pernille"],
+    fokus:"",beskjed:"",
+    uke:{david:tomUke(),maria:tomUke(),josefine:tomUke(),john:tomUke(),pernille:tomUke(),uteaktiviteter:tomUke(),
+      levering:transportStd("07:00","Begge"), henting:transportStd("16:00","Maria")},
+    middager:["","","","","","",""],
+    postit:[{t:"Vaske gymtøy",d:false},{t:"Pante flasker",d:false}],
+    hjemme:[{t:"Tøyvask",ansvarlig:"Maria",frist:"",d:false},{t:"Tømme oppvaskmaskin",ansvarlig:"Maria",frist:"",d:false}],
+    pakke:{tur:["Telt","Sovepose","Liggeunderlag","Kos/bamse","Skiftetøy","Drikke","Mat/snacks","Hodelykt"],trening:["Fotballsko","Leggbeskyttere","Drikkeflaske","Skiftetøy"],barnehage:["Skiftetøy","Regntøy","Innesko","Bleier","Kosedyr"]},
+    handle:[], forslag:[],
+    kalender:{url:"",proxy:"",sisteOppdatering:null,events:[]},
+    skole:{fridager:[],pdfLenke:"",pdfNavn:"",bildeNavn:"",bildeDato:null,visSkole:true},
+    oppgaver:[{id:"o1",navn:"Søppel",kr:5},{id:"o2",navn:"Post",kr:3},{id:"o3",navn:"Støvsug rom",kr:10},{id:"o4",navn:"Lage middag",kr:20},{id:"o5",navn:"Dekk av bord + oppvaskmaskin",kr:10},{id:"o6",navn:"Gå på butikk for familien",kr:15}],
+    oppgaverAntall:{}, sumOpptjent:0,
+    rydde:{steg:Array(11).fill(false),sistBelonnetUke:null,belonningSum:0},
+    innst:{bussLinje:"10",stopId:"",stopSok:"Utleirmarka",bussSkjulRetning:"Okstad, Kroppanmarka",web3formKey:"",
+      uteForslag:["Lekeplass","Sykkeltur","Gåtur","Fotball","Skogstur","Bål/utemiddag","Bibliotek + tur","Akebakke / ski vinter","Fri lek ute"],
+      fritidForslag:["Fotballtrening","Kamp","Dans","Tegning","Besøk hos venninne","Lekser","Bursdag","Familieaktivitet","Fri"],
+      davidForslag:["Hjemmekontor","Reise","Sent møte","Trening","Tidlig vakt","Fri"],
+      mariaForslag:["Hjemmekontor","Sent møte","Trening","Fri"],
+      barnForslag:["Barnehage","Hjemme","Syk","Besøk hos besteforeldre"],
+      hentingValg:["David","Maria","Begge","Annen"],
+      standardMiddag:["","","","","taco","","pizza"],
+      fasteAktiviteter:[], modulSidebar:["huskeliste","buss","byvaer","bildeplan"], modulMini:["hjemme","pakke"]}
+  };
+}
+
+/* ---------- Lagring + migrering ---------- */
+let data=standardData();
+function lagre(){try{localStorage.setItem(LAGER_NOKKEL,JSON.stringify(data));}catch(e){toast("Klarte ikke lagre (lite plass?)");}}
+function lastInn(){try{const r=localStorage.getItem(LAGER_NOKKEL);if(r)data=flettInn(standardData(),JSON.parse(r));}catch(e){data=standardData();}migrer();}
+function flettInn(std,lagret){
+  if(Array.isArray(std))return Array.isArray(lagret)?lagret:std;
+  if(typeof std==="object"&&std!==null){const ut={...std};for(const k in std){if(lagret&&k in lagret)ut[k]=flettInn(std[k],lagret[k]);}for(const k in (lagret||{}))if(!(k in ut))ut[k]=lagret[k];return ut;}
+  return (lagret!==undefined)?lagret:std;
+}
+function migrer(){
+  const u=data.uke;
+  if(u.johnPernille){const johnTom=!Array.isArray(u.john)||u.john.every(d=>!Array.isArray(d)||!d.length);if(johnTom)u.john=u.johnPernille;if(!Array.isArray(u.pernille))u.pernille=tomUke();delete u.johnPernille;}
+  ["david","maria","josefine","john","pernille","uteaktiviteter"].forEach(r=>{
+    if(!Array.isArray(u[r]))u[r]=tomUke();
+    for(let i=0;i<7;i++){let v=u[r][i];if(typeof v==="string")u[r][i]=v.trim()?[{tid:"",tekst:v}]:[];else if(!Array.isArray(v))u[r][i]=[];else u[r][i]=v.map(e=>typeof e==="string"?{tid:"",tekst:e}:{tid:(e&&e.tid)||"",tekst:(e&&e.tekst)||""});}
+  });
+  if(u.josefineFritid){for(let i=0;i<7;i++){const v=u.josefineFritid[i];const t=typeof v==="string"?v:((v&&v.tekst)||"");if(t&&t.trim())u.josefine[i].push({tid:"",tekst:t});}delete u.josefineFritid;}
+  // transport: levering + henting, med standardverdier man-fre der tomt
+  ["levering","henting"].forEach(r=>{
+    if(!Array.isArray(u[r]))u[r]=transportStd(r==="levering"?"07:00":"16:00", r==="levering"?"Begge":"Maria");
+    for(let i=0;i<7;i++){let h=u[r][i];if(typeof h==="string")u[r][i]={tid:"",hvem:h};else if(!h||typeof h!=="object")u[r][i]={tid:"",hvem:""};else u[r][i]={tid:h.tid||"",hvem:h.hvem||""};}
+    for(let i=0;i<5;i++){if(!u[r][i].hvem&&!u[r][i].tid){u[r][i]={tid:r==="levering"?"07:00":"16:00",hvem:r==="levering"?"Begge":"Maria"};}}
+    u[r][5]={tid:"",hvem:""};u[r][6]={tid:"",hvem:""};
+  });
+  if(!data.oppgaverAntall)data.oppgaverAntall={};
+  if(data.oppgaverGjort){for(const id in data.oppgaverGjort){if(data.oppgaverGjort[id]&&!data.oppgaverAntall[id])data.oppgaverAntall[id]=1;}delete data.oppgaverGjort;}
+  if(!data.rydde)data.rydde={steg:Array(11).fill(false),sistBelonnetUke:null,belonningSum:0};
+  if(data.rydde.belonningSum===undefined)data.rydde.belonningSum=0;
+  data.hjemme=(data.hjemme||[]).map(h=>typeof h==="string"?{t:h,ansvarlig:"Maria",frist:"",d:false}:{t:h.t||"",ansvarlig:h.ansvarlig||"Maria",frist:h.frist||"",d:!!h.d});
+  data.handle=(data.handle||[]).map(h=>typeof h==="string"?{t:h,d:false,kilde:""}:{t:h.t||"",d:!!h.d,kilde:h.kilde||""});
+  if(!data.forslag)data.forslag=[];
+  if(!data.kalender)data.kalender={url:"",proxy:"",sisteOppdatering:null,events:[]};
+  if(!Array.isArray(data.kalender.events))data.kalender.events=[];
+  if(!data.skole)data.skole={fridager:[],pdfLenke:"",pdfNavn:"",bildeNavn:"",bildeDato:null,visSkole:true};
+  if(!Array.isArray(data.skole.fridager))data.skole.fridager=[];
+  if(data.skole.visSkole===undefined)data.skole.visSkole=true;
+  if(!data.innst.fasteAktiviteter)data.innst.fasteAktiviteter=[];
+  if(!data.innst.modulSidebar)data.innst.modulSidebar=["huskeliste","buss","byvaer","bildeplan"];
+  if(!data.innst.modulSidebar.includes("bildeplan"))data.innst.modulSidebar.push("bildeplan");
+  if(!data.innst.modulMini)data.innst.modulMini=["hjemme","pakke"];
+  if(data.innst.bussSkjulRetning===undefined)data.innst.bussSkjulRetning="Okstad, Kroppanmarka";
+  if(data.innst.web3formKey===undefined)data.innst.web3formKey="";
+}
+
+/* ---------- Hjelpere ---------- */
+function $(s){return document.querySelector(s)}
+function $$(s){return document.querySelectorAll(s)}
+function idag(){const d=new Date().getDay();return d===0?6:d-1;}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("vis");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("vis"),2400);}
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+function isoUke(d){const dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dag=dt.getUTCDay()||7;dt.setUTCDate(dt.getUTCDate()+4-dag);const start=new Date(Date.UTC(dt.getUTCFullYear(),0,1));return Math.ceil((((dt-start)/86400000)+1)/7);}
+function erOddetallsuke(d){return isoUke(d)%2===1;}
+function ukensDatoer(){const n=new Date();const off=idag();const man=new Date(n);man.setDate(n.getDate()-off);return UKEDAGER.map((_,i)=>{const d=new Date(man);d.setDate(man.getDate()+i);return d;});}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function hhmm(d){return new Date(d).toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"});}
+let JOS_OSS=[], UKE_DATOER=ukensDatoer();
+function beregnJosefine(datoer){const partall=isoUke(datoer[0])%2===0;JOS_OSS=[0,1,2,3,4,5,6].map(d=>partall?d>=2:d<2);}
+/* ---------- Faner ---------- */
+$("#faner").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;byttSide(b.dataset.side);});
+function byttSide(n){$$("#faner button").forEach(x=>x.classList.toggle("aktiv",x.dataset.side===n));$$(".side").forEach(s=>s.classList.remove("aktiv"));$("#side-"+n).classList.add("aktiv");}
+
+/* ---------- Dato/klokke/badge ---------- */
+function visDato(){const n=new Date();const t=n.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});$("#datoTekst").textContent=t.charAt(0).toUpperCase()+t.slice(1)+" · uke "+isoUke(n);}
+function visKlokke(){$("#klokke").textContent=new Date().toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"});}
+function oppdaterJosBadge(){beregnJosefine(ukensDatoer());$("#josBadge").classList.toggle("skjult",!JOS_OSS[idag()]);}
+
+/* ---------- Skolerute ---------- */
+function skoleStatus(d){const wd=d.getDay();if(wd===0||wd===6)return null;const fri=data.skole.fridager.find(f=>f.dato===ymd(d));if(fri)return{fri:true,tekst:"Fri"+(fri.aarsak?" – "+fri.aarsak:"")};return{fri:false,tekst:"Skole"};}
+
+/* ---------- Kalender-events for en dag ---------- */
+function eventsForDag(d){const key=ymd(d);return (data.kalender.events||[]).filter(e=>e.start&&ymd(new Date(e.start))===key).sort((a,b)=>new Date(a.start)-new Date(b.start));}
+function naaTag(d){const key=ymd(d);const today=ymd(new Date());const tom=new Date();tom.setDate(tom.getDate()+1);if(key===today)return'<span class="naa-tag">I dag</span>';if(key===ymd(tom))return'<span class="imorgen-tag">I morgen</span>';return"";}
+
+/* =========================================================
+   UKEPLAN
+   ========================================================= */
+const UKE_RADER=[
+  {key:"vaer",navn:"Værmelding",type:"vaer"},
+  {key:"david",navn:"David",type:"oppf",pf:"--p-david"},
+  {key:"maria",navn:"Maria",type:"oppf",pf:"--p-maria"},
+  {key:"josefine",navn:"Josefine",type:"josefine",pf:"--p-josefine"},
+  {key:"john",navn:"John",type:"oppf",pf:"--p-john"},
+  {key:"pernille",navn:"Pernille",type:"oppf",pf:"--p-pernille"},
+  {key:"levering",navn:"Levering bhg",type:"transport"},
+  {key:"henting",navn:"Henting bhg",type:"transport"},
+  {key:"uteaktiviteter",navn:"Uteaktivitet",type:"oppf"},
+  {key:"middag",navn:"Middag",type:"middag"}
+];
+const RAD_NAVN=Object.fromEntries(UKE_RADER.map(r=>[r.key,r.navn]));
+const RAD_FORSLAG={david:()=>data.innst.davidForslag,maria:()=>data.innst.mariaForslag,josefine:()=>data.innst.fritidForslag,john:()=>data.innst.barnForslag,pernille:()=>data.innst.barnForslag,uteaktiviteter:()=>data.innst.uteForslag};
+const FASTE_RADER=["david","maria","josefine","john","pernille","uteaktiviteter"];
+
+function cellHtml(row,day){const arr=data.uke[row][day]||[];if(!arr.length)return`<span class="celle-tom">＋</span>`;return arr.map(e=>`<span class="oppf">${e.tid?`<span class="tid">${esc(e.tid)}</span>`:""}${esc(e.tekst)}</span>`).join("");}
+function transportHtml(row,day){if(day>=5)return`<span class="celle-dod">–</span>`;const h=data.uke[row][day]||{};if(!h.hvem&&!h.tid)return`<span class="celle-tom">＋</span>`;return`<span class="oppf">${h.tid?`<span class="tid">${esc(h.tid)}</span>`:""}${esc(h.hvem)}</span>`;}
+function josefineHtml(day){
+  const d=UKE_DATOER[day];const oss=JOS_OSS[day];let out="";
+  if(!oss)out+=`<span class="mor-merke">til mor</span>`;
+  if(oss&&data.skole.visSkole){const st=skoleStatus(d);if(st)out+= st.fri?`<span class="fri-merke">${esc(st.tekst)}</span>`:`<span class="skole-merke">Skole</span>`;}
+  eventsForDag(d).forEach(e=>{const fot=FOTBALL_RE.test(e.tittel)?"⚽ ":"";const tag=e.kilde==="spond"?'<span class="spond-tag">SPOND</span>':'<span class="kal-tag">KALENDER</span>';out+=`<span class="evt" data-uid="${esc(e.uid)}">${fot}<span class="tid">${hhmm(e.start)}</span>${esc(e.tittel)}${e.sted?` – ${esc(e.sted)}`:""}${tag}${naaTag(d)}</span>`;});
+  (data.uke.josefine[day]||[]).forEach(e=>{out+=`<span class="oppf">${e.tid?`<span class="tid">${esc(e.tid)}</span>`:""}${esc(e.tekst)}</span>`;});
+  if(!out)out=`<span class="celle-tom">＋</span>`;
+  return out;
+}
+
+function byggUkeplan(){
+  const t=$("#uketabell");UKE_DATOER=ukensDatoer();beregnJosefine(UKE_DATOER);const iI=idag();
+  let html="<thead><tr><th class='radnavn'></th>";
+  UKEDAGER.forEach((d,i)=>{html+=`<th class="${i===iI?'idag':''}"><span class="ukedag">${UKEDAG_KORT[i]}</span><span class="dnum">${UKE_DATOER[i].getDate()}.${UKE_DATOER[i].getMonth()+1}</span></th>`;});
+  html+="</tr></thead><tbody>";
+  UKE_RADER.forEach(rad=>{
+    html+=`<tr><td class="radnavn"${rad.pf?` style="border-left:4px solid var(${rad.pf})"`:""}>${rad.navn}</td>`;
+    for(let i=0;i<7;i++){
+      const k=i===iI?" idag-col":"";
+      if(rad.type==="vaer")html+=`<td class="${k}"><div class="vaer-celle" id="vaer-${i}"><div class="vaer-meta">…</div></div></td>`;
+      else if(rad.type==="middag")html+=`<td class="middag-celle${k}" id="middagcelle-${i}"></td>`;
+      else if(rad.type==="transport"){if(i>=5)html+=`<td class="${k}"><div class="celle-dod">–</div></td>`;else html+=`<td class="${k}"><button class="cellebtn" data-rad="${rad.key}" data-dag="${i}">${transportHtml(rad.key,i)}</button></td>`;}
+      else{const inn=rad.type==="josefine"?josefineHtml(i):cellHtml(rad.key,i);html+=`<td class="${k}"><button class="cellebtn" data-rad="${rad.key}" data-dag="${i}">${inn}</button></td>`;}
+    }
+    html+="</tr>";
+  });
+  html+="</tbody>";t.innerHTML=html;
+  for(let i=0;i<7;i++)tegnMiddagcelle(i);
+  t.querySelectorAll(".cellebtn").forEach(b=>b.addEventListener("click",e=>{
+    if(b.dataset.rad==="josefine"){const ev=e.target.closest(".evt");if(ev){apneEvent(ev.dataset.uid);return;}}
+    apneCelle(b.dataset.rad,+b.dataset.dag);
+  }));
+  hentVaer();
+}
+function oppdaterCelle(row,day){const b=document.querySelector(`.cellebtn[data-rad="${row}"][data-dag="${day}"]`);if(!b)return;b.innerHTML= row==="josefine"?josefineHtml(day):(row==="henting"||row==="levering")?transportHtml(row,day):cellHtml(row,day);}
+function tegnMiddagcelle(i){const c=$("#middagcelle-"+i);if(!c)return;const valgt=data.middager[i]||data.innst.standardMiddag[i]||"";if(valgt){const o=OPP_MAP[valgt];const navn=o?`${o.em} ${o.navn}`:valgt;c.innerHTML=`<button class="lenke">${esc(navn)}</button>`;c.querySelector(".lenke").addEventListener("click",()=>{o?apneOppskrift(valgt,i):byttSide("middager");});}else c.innerHTML=`<span class="mangler">mangler</span>`;}
+
+/* ---------- Event-detalj ---------- */
+function apneEvent(uid){
+  const e=(data.kalender.events||[]).find(x=>x.uid===uid);if(!e)return;
+  $("#evtEm").textContent=FOTBALL_RE.test(e.tittel)?"⚽":"📅";
+  $("#evtTittel").textContent=e.tittel||"(uten tittel)";
+  $("#evtKilde").textContent=e.kilde==="spond"?"Fra Spond":"Fra kalender";
+  const d=new Date(e.start);const dag=d.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"});
+  let inn=`<p><span class="lab">Når</span><br>${dag.charAt(0).toUpperCase()+dag.slice(1)} kl. ${hhmm(e.start)}${e.slutt?" – "+hhmm(e.slutt):""}</p>`;
+  if(e.sted)inn+=`<p><span class="lab">Sted</span><br>${esc(e.sted)}</p>`;
+  if(e.beskrivelse)inn+=`<p><span class="lab">Info</span><br>${esc(e.beskrivelse)}</p>`;
+  $("#evtInn").innerHTML=inn;$("#evtBg").classList.add("vis");
+}
+$("#evtLukk").addEventListener("click",()=>$("#evtBg").classList.remove("vis"));
+$("#evtBg").addEventListener("click",e=>{if(e.target===$("#evtBg"))$("#evtBg").classList.remove("vis");});
+
+/* ---------- Celle-editor ---------- */
+let edRow=null,edDay=null;
+function erTransport(r){return r==="henting"||r==="levering";}
+function apneCelle(row,day){
+  edRow=row;edDay=day;
+  let tit=RAD_NAVN[row]+" – "+UKEDAGER[day];
+  if(row==="josefine"&&!JOS_OSS[day])tit+=" (til mor)";
+  $("#celleTittel").textContent=tit;
+  const chipsEl=$("#celleChips");
+  if(erTransport(row))chipsEl.innerHTML="";
+  else{const f=RAD_FORSLAG[row]?RAD_FORSLAG[row]():[];chipsEl.innerHTML=f.map(x=>`<button class="chip ${(row==="david"&&x==="Reise")?"reise":""}" data-f="${esc(x)}">${esc(x)}</button>`).join("");}
+  tegnEntries();$("#celleBg").classList.add("vis");
+}
+function tegnEntries(){
+  const el=$("#celleEntries");
+  if(erTransport(edRow)){
+    const h=data.uke[edRow][edDay]||{tid:"",hvem:""};
+    let opts=`<option value="">– hvem –</option>`+data.innst.hentingValg.map(o=>`<option ${o===h.hvem?"selected":""}>${esc(o)}</option>`).join("");
+    el.innerHTML=`<div class="entry-rad"><input type="time" class="tid-inp" value="${esc(h.tid)}"><select class="hvem-sel">${opts}</select></div>`;
+    el.querySelector(".tid-inp").addEventListener("input",e=>settTransport(edRow,edDay,{tid:e.target.value}));
+    el.querySelector(".hvem-sel").addEventListener("change",e=>settTransport(edRow,edDay,{hvem:e.target.value}));
+    $("#celleLeggLinje").style.display="none";return;
+  }
+  $("#celleLeggLinje").style.display="";
+  const arr=data.uke[edRow][edDay]||(data.uke[edRow][edDay]=[]);
+  if(!arr.length){el.innerHTML=`<div class="ingen-oppf">Ingen oppføringer ennå. Velg et forslag over, eller legg til en linje.</div>`;return;}
+  el.innerHTML="";
+  arr.forEach((e,idx)=>{const d=document.createElement("div");d.className="entry-rad";d.innerHTML=`<input type="time" class="tid-inp" value="${esc(e.tid)}"><input type="text" class="tekst-inp" value="${esc(e.tekst)}" placeholder="Skriv aktivitet …"><button class="x">✕</button>`;d.querySelector(".tid-inp").addEventListener("input",ev=>{e.tid=ev.target.value;lagreCelle();});d.querySelector(".tekst-inp").addEventListener("input",ev=>{e.tekst=ev.target.value;lagreCelle();});d.querySelector(".x").addEventListener("click",()=>{arr.splice(idx,1);tegnEntries();lagreCelle();});el.appendChild(d);});
+}
+function settTransport(row,day,patch){const cur=data.uke[row][day]||{tid:"",hvem:""};data.uke[row][day]={...cur,...patch};lagreCelle();}
+function lagreCelle(){lagre();oppdaterCelle(edRow,edDay);}
+$("#celleChips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const f=b.dataset.f;const arr=data.uke[edRow][edDay]||(data.uke[edRow][edDay]=[]);if(edRow==="david"&&f==="Reise")arr.push({tid:"",tekst:"✈️ Reise til … (hjem kl. …)"});else arr.push({tid:"",tekst:f});tegnEntries();lagreCelle();const felt=$("#celleEntries").querySelectorAll(".tekst-inp");if(felt.length)felt[felt.length-1].focus();});
+$("#celleLeggLinje").addEventListener("click",()=>{const arr=data.uke[edRow][edDay]||(data.uke[edRow][edDay]=[]);arr.push({tid:"",tekst:""});tegnEntries();lagreCelle();const felt=$("#celleEntries").querySelectorAll(".tekst-inp");if(felt.length)felt[felt.length-1].focus();});
+function lukkCelle(){$("#celleBg").classList.remove("vis");}
+$("#celleLukk").addEventListener("click",lukkCelle);$("#celleFerdig").addEventListener("click",lukkCelle);
+$("#celleBg").addEventListener("click",e=>{if(e.target===$("#celleBg"))lukkCelle();});
+
+/* ---------- Sett inn faste ---------- */
+function settInnFaste(){let n=0;(data.innst.fasteAktiviteter||[]).forEach(f=>{if(!f.tekst||!FASTE_RADER.includes(f.rad))return;const arr=data.uke[f.rad][f.dag]||(data.uke[f.rad][f.dag]=[]);if(!arr.some(e=>e.tekst===f.tekst&&e.tid===(f.tid||""))){arr.push({tid:f.tid||"",tekst:f.tekst});n++;}});lagre();byggUkeplan();toast(n?`La inn ${n} faste aktiviteter ✓`:"Ingenting nytt å legge inn");}
+$("#settFasteBtn").addEventListener("click",settInnFaste);
+
+/* ---------- Drag and drop ---------- */
+function finnEtter(c,y){const els=[...c.querySelectorAll(".modul:not(.drar)")];return els.reduce((nr,el)=>{const b=el.getBoundingClientRect();const o=y-b.top-b.height/2;if(o<0&&o>nr.o)return{o,el};return nr;},{o:-Infinity,el:null}).el;}
+function settOppDrag(c,key){if(!c||c._drag)return;c._drag=true;let dratt=null;c.querySelectorAll(".dra").forEach(h=>{h.addEventListener("dragstart",()=>{dratt=h.closest(".modul");if(dratt)dratt.classList.add("drar");});h.addEventListener("dragend",()=>{if(dratt)dratt.classList.remove("drar");dratt=null;data.innst[key]=[...c.querySelectorAll(".modul")].map(m=>m.dataset.modul);lagre();});});c.addEventListener("dragover",e=>{e.preventDefault();if(!dratt)return;const et=finnEtter(c,e.clientY);if(et==null)c.appendChild(dratt);else c.insertBefore(dratt,et);});}
+function brukRekkefolge(c,key){(data.innst[key]||[]).forEach(id=>{const el=c.querySelector('.modul[data-modul="'+id+'"]');if(el)c.appendChild(el);});}
+/* ---------- Post-it ---------- */
+function tegnPostit(){const ul=$("#postitListe");ul.innerHTML="";data.postit.forEach((p,idx)=>{const li=document.createElement("li");li.innerHTML=`<input type="checkbox" ${p.d?"checked":""}/><span class="${p.d?"ferdig":""}">${esc(p.t)}</span><button class="x">✕</button>`;li.querySelector("input").addEventListener("change",()=>{p.d=!p.d;tegnPostit();lagre();});li.querySelector(".x").addEventListener("click",()=>{data.postit.splice(idx,1);tegnPostit();lagre();});ul.appendChild(li);});}
+function leggPostit(){const i=$("#postitInput");const v=i.value.trim();if(!v)return;data.postit.push({t:v,d:false});i.value="";tegnPostit();lagre();}
+$("#postitLegg").addEventListener("click",leggPostit);$("#postitInput").addEventListener("keydown",e=>{if(e.key==="Enter")leggPostit();});
+
+/* ---------- Hjemme (ansvarlig + frist) ---------- */
+function tegnHjemme(){const c=$("#hjemmeListe");c.innerHTML="";data.hjemme.forEach((h,idx)=>{const d=document.createElement("div");d.className="hjemme-rad";const opts=data.medlemmer.concat(["Begge","Alle"]).map(m=>`<option ${m===h.ansvarlig?"selected":""}>${esc(m)}</option>`).join("");d.innerHTML=`<input type="checkbox" ${h.d?"checked":""}/><span class="t ${h.d?"ferdig":""}">${esc(h.t)}</span><select class="ansv">${opts}</select><input type="date" class="frist" value="${esc(h.frist)}"><button class="x">✕</button>`;d.querySelector("input[type=checkbox]").addEventListener("change",()=>{h.d=!h.d;tegnHjemme();lagre();});d.querySelector(".ansv").addEventListener("change",e=>{h.ansvarlig=e.target.value;lagre();});d.querySelector(".frist").addEventListener("input",e=>{h.frist=e.target.value;lagre();});d.querySelector(".x").addEventListener("click",()=>{data.hjemme.splice(idx,1);tegnHjemme();lagre();});c.appendChild(d);});}
+function leggHjemme(){const i=$("#hjemmeInput");const v=i.value.trim();if(!v)return;data.hjemme.push({t:v,ansvarlig:"Maria",frist:"",d:false});i.value="";tegnHjemme();lagre();}
+$("#hjemmeLegg").addEventListener("click",leggHjemme);$("#hjemmeInput").addEventListener("keydown",e=>{if(e.key==="Enter")leggHjemme();});
+
+/* ---------- Pakkeliste ---------- */
+let pakkeAktiv="tur";
+$("#pakkeFaner").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$$("#pakkeFaner button").forEach(x=>x.classList.remove("aktiv"));b.classList.add("aktiv");pakkeAktiv=b.dataset.p;tegnPakke();});
+function tegnPakke(){const c=$("#pakkeListe");c.innerHTML="";(data.pakke[pakkeAktiv]||[]).forEach((t,idx)=>{const d=document.createElement("div");d.className="liste-rad";d.innerHTML=`<span class="t">${esc(t)}</span><button class="x">✕</button>`;d.querySelector(".x").addEventListener("click",()=>{data.pakke[pakkeAktiv].splice(idx,1);tegnPakke();lagre();});c.appendChild(d);});}
+function leggPakke(){const i=$("#pakkeInput");const v=i.value.trim();if(!v)return;data.pakke[pakkeAktiv].push(v);i.value="";tegnPakke();lagre();}
+$("#pakkeLegg").addEventListener("click",leggPakke);$("#pakkeInput").addEventListener("keydown",e=>{if(e.key==="Enter")leggPakke();});
+
+/* ---------- Fokus + beskjed ---------- */
+$("#dagensFokus").addEventListener("input",e=>{data.fokus=e.target.value;lagre();autoHoyde(e.target);});
+$("#ukeBeskjed").addEventListener("input",e=>{data.beskjed=e.target.value;lagre();autoHoyde(e.target);});
+function autoHoyde(ta){ta.style.height="auto";ta.style.height=Math.max(30,ta.scrollHeight)+"px";}
+
+/* ---------- Bildeplan ---------- */
+function tegnBildeplan(){
+  const c=$("#bildeplanInnhold");let bilde=null;try{bilde=localStorage.getItem(KEY_BILDE);}catch(e){}
+  if(bilde){const dato=data.skole.bildeDato?new Date(data.skole.bildeDato).toLocaleDateString("no-NO",{day:"numeric",month:"long"}):"";c.innerHTML=`<img src="${bilde}" alt="Søndagens bildeplan"/><div class="hjelp">${esc(data.skole.bildeNavn||"")}${dato?" · lastet "+dato:""}</div>`;}
+  else c.innerHTML=`<div class="bildeplan-tom">Ingen bildeplan lastet opp ennå. Ta et bilde av ukeplanen søndag og last den opp under ⚙️ Innstillinger → Skolerute.</div>`;
+}
+
+/* =========================================================
+   VÆR (MET)
+   ========================================================= */
+const VAER_EMOJI={clearsky:"☀️",fair:"🌤️",partlycloudy:"⛅",cloudy:"☁️",fog:"🌫️",lightrainshowers:"🌦️",rainshowers:"🌦️",heavyrainshowers:"🌧️",lightrain:"🌦️",rain:"🌧️",heavyrain:"🌧️",lightsleet:"🌨️",sleet:"🌨️",heavysleet:"🌨️",lightsnow:"🌨️",snow:"❄️",heavysnow:"❄️",lightsnowshowers:"🌨️",snowshowers:"🌨️",rainandthunder:"⛈️"};
+const VAER_TEKST={clearsky:"Sol",fair:"Lettskyet",partlycloudy:"Delvis skyet",cloudy:"Skyet",fog:"Tåke",lightrain:"Lett regn",rain:"Regn",heavyrain:"Kraftig regn",lightrainshowers:"Regnbyger",rainshowers:"Regnbyger",snow:"Snø",lightsnow:"Lett snø",sleet:"Sludd",lightsleet:"Lett sludd"};
+function vaerKode(s){return (s||"").replace(/_(day|night|polartwilight)$/,"");}
+function vaerEmoji(s){return VAER_EMOJI[vaerKode(s)]||"🌡️";}
+function vaerTekst(s){const k=vaerKode(s);return VAER_TEKST[k]||(k||"");}
+function visVaerFallback(){const iI=idag();for(let off=0;off<5;off++){const k=iI+off;if(k>6)break;const el=$("#vaer-"+k);if(el)el.innerHTML=`<div class="vaer-emoji">🌡️</div><div class="vaer-meta">Vær ikke<br>tilgjengelig</div>`;}}
+async function hentVaer(){
+  try{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${TRH.lat}&lon=${TRH.lon}`,{headers:{"Accept":"application/json"}});if(!r.ok)throw 0;const j=await r.json();const serie=j.properties.timeseries;const iI=idag();
+    for(let off=0;off<5;off++){const kol=iI+off;if(kol>6)break;const md=new Date();md.setDate(md.getDate()+off);const tref=serie.filter(s=>{const d=new Date(s.time);return d.getDate()===md.getDate()&&d.getMonth()===md.getMonth();});if(!tref.length)continue;const valgt=tref.find(s=>new Date(s.time).getHours()===12)||tref[0];const det=valgt.data.instant.details;const neste=valgt.data.next_6_hours||valgt.data.next_1_hours||{};const sym=(neste.summary||{}).symbol_code||"";const nedbor=(neste.details||{}).precipitation_amount;const el=$("#vaer-"+kol);if(!el)continue;el.innerHTML=`<div class="vaer-emoji">${vaerEmoji(sym)}</div><div class="vaer-temp">${Math.round(det.air_temperature)}°</div><div class="vaer-meta">${nedbor!=null?nedbor+" mm · ":""}${Math.round(det.wind_speed)} m/s</div><div class="vaer-tekst">${vaerTekst(sym)}</div>`;}
+  }catch(e){visVaerFallback();}
+}
+function tegnByvaerSkall(){$("#byvaerListe").innerHTML=BYER.map((b,i)=>`<div class="byrad"><span class="em" id="by-em-${i}">🌡️</span><span class="navn">${esc(b.n)}</span><span class="liten" id="by-liten-${i}">…</span><span class="temp" id="by-temp-${i}">–</span></div>`).join("");}
+async function hentByvaer(){tegnByvaerSkall();BYER.forEach(async(by,i)=>{try{const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${by.lat}&lon=${by.lon}`,{headers:{"Accept":"application/json"}});if(!r.ok)throw 0;const j=await r.json();const serie=j.properties.timeseries;const naa=Date.now();let valgt=serie[0],best=Infinity;serie.forEach(s=>{const diff=Math.abs(new Date(s.time)-naa);if(diff<best){best=diff;valgt=s;}});const det=valgt.data.instant.details;const neste=valgt.data.next_1_hours||valgt.data.next_6_hours||{};const sym=(neste.summary||{}).symbol_code||"";$("#by-em-"+i).textContent=vaerEmoji(sym);$("#by-temp-"+i).textContent=Math.round(det.air_temperature)+"°";$("#by-liten-"+i).textContent=vaerTekst(sym)||(Math.round(det.wind_speed)+" m/s");}catch(e){const t=$("#by-temp-"+i);if(t)t.textContent="–";const l=$("#by-liten-"+i);if(l)l.textContent="ikke tilgj.";}});}
+
+/* =========================================================
+   BUSS (Entur) – kun mot sentrum
+   ========================================================= */
+let bussTimer=null;
+async function finnStopId(){if(data.innst.stopId)return data.innst.stopId;const sok=encodeURIComponent(data.innst.stopSok||"Utleirmarka");try{const r=await fetch(`https://api.entur.io/geocoder/v1/autocomplete?text=${sok}&size=5&lang=no`,{headers:{"ET-Client-Name":ET_CLIENT}});if(!r.ok)throw 0;const j=await r.json();const feat=(j.features||[]).find(f=>(f.properties.id||"").includes("StopPlace"));if(feat){data.innst.stopId=feat.properties.id;lagre();return feat.properties.id;}}catch(e){}return null;}
+async function hentBuss(){
+  const liste=$("#bussListe");$("#bussLinjeNr").textContent=data.innst.bussLinje;$("#bussStoppNavn").textContent=data.innst.stopSok||"Utleirmarka";
+  const stop=await finnStopId();if(!stop){liste.innerHTML=`<div class="oppdatert">Bussavganger ikke tilgjengelig akkurat nå.</div>`;return;}
+  const q=`{stopPlace(id:"${stop}"){name estimatedCalls(numberOfDepartures:20){realtime aimedDepartureTime expectedDepartureTime destinationDisplay{frontText} serviceJourney{line{publicCode}}}}}`;
+  try{const r=await fetch("https://api.entur.io/journey-planner/v3/graphql",{method:"POST",headers:{"Content-Type":"application/json","ET-Client-Name":ET_CLIENT},body:JSON.stringify({query:q})});if(!r.ok)throw 0;const j=await r.json();const sp=j.data&&j.data.stopPlace;if(!sp)throw 0;if(sp.name)$("#bussStoppNavn").textContent=sp.name;
+    const skjul=(data.innst.bussSkjulRetning||"").split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+    let calls=sp.estimatedCalls.filter(c=>String((c.serviceJourney.line||{}).publicCode)===String(data.innst.bussLinje)).filter(c=>{const ft=((c.destinationDisplay||{}).frontText||"").toLowerCase();return !skjul.some(s=>ft.includes(s));}).slice(0,5);
+    if(!calls.length)liste.innerHTML=`<div class="oppdatert">Ingen avganger mot sentrum for linje ${esc(data.innst.bussLinje)} nå.</div>`;
+    else liste.innerHTML=calls.map(c=>{const a=new Date(c.aimedDepartureTime),e=new Date(c.expectedDepartureTime);const f=Math.round((e-a)/60000);let rt="";if(c.realtime)rt=f>0?`<span class="rt sein">+${f} min</span>`:`<span class="rt bra">i rute</span>`;return`<div class="avgang"><span class="tid">${hhmm(e)}</span><span class="dest">${esc((c.destinationDisplay||{}).frontText||"")}</span>${rt}</div>`;}).join("");
+    $("#bussOppdatert").textContent="Oppdatert kl. "+hhmm(new Date());
+  }catch(e){liste.innerHTML=`<div class="oppdatert">Bussavganger ikke tilgjengelig akkurat nå.</div>`;}
+}
+function startBuss(){hentBuss();clearInterval(bussTimer);bussTimer=setInterval(hentBuss,60000);}
+$("#bussTestBtn").addEventListener("click",()=>{lesInnstillinger();hentBuss();});
+
+/* =========================================================
+   MIDDAGER
+   ========================================================= */
+let modalRett=null,modalDag=null,modalPorsjoner=4;
+function byggMiddagside(){
+  tegnMenyer();const g=$("#middagGrid");g.innerHTML="";const iI=idag();
+  for(let i=0;i<7;i++){const valgt=data.middager[i]||data.innst.standardMiddag[i]||"";const o=valgt?OPP_MAP[valgt]:null;const kort=document.createElement("div");kort.className="kort dagkort"+(i===iI?" idag":"");let inn=`<h3>${UKEDAGER[i]}${i===iI?' <span style="font-size:12px;color:var(--skog)">i dag</span>':''}</h3>`;if(valgt){inn+=`<div class="valgt"><div class="em">${o?o.em:"🍴"}</div><div class="nv">${o?esc(o.navn):esc(valgt)}</div></div><button class="bytt" data-dag="${i}">Bytt middag</button>`;}else{const fr=trekkForslag(3);inn+=`<div style="font-size:13px;color:var(--ink2);font-weight:700">Forslag:</div><div class="forslag">`;fr.forEach(f=>inn+=`<button class="f" data-rett="${f.id}" data-dag="${i}"><span class="em">${f.em}</span>${esc(f.navn)}</button>`);inn+=`</div>`;}kort.innerHTML=inn;g.appendChild(kort);}
+  g.querySelectorAll(".f").forEach(b=>b.addEventListener("click",()=>apneOppskrift(b.dataset.rett,+b.dataset.dag)));
+  g.querySelectorAll(".bytt").forEach(b=>b.addEventListener("click",()=>{data.middager[+b.dataset.dag]="";lagre();byggMiddagside();tegnMiddagcelle(+b.dataset.dag);}));
+  tegnGalleri();
+}
+function tegnMenyer(){const g=$("#menyGalleri");g.innerHTML="";MENYER.forEach(m=>{const dager=m.dager.map((id,i)=>{const o=OPP_MAP[id];return`<li>${UKEDAG_KORT[i]}: ${o?esc(o.navn):esc(id)}${i===m.utedag?'<span class="ute">🔥 ute</span>':''}</li>`;}).join("");const k=document.createElement("div");k.className="menykort";k.innerHTML=`<h4>${esc(m.navn)}</h4><div class="note">${esc(m.note)}</div><ol>${dager}</ol><div class="frokost">${esc(m.frokost)}</div><button class="btn sek liten" data-meny="${m.id}">Bruk denne uka</button>`;k.querySelector("button").addEventListener("click",()=>brukMeny(m.id));g.appendChild(k);});}
+function brukMeny(id){const m=MENYER.find(x=>x.id===id);if(!m)return;data.middager=[...m.dager];const arr=data.uke.uteaktiviteter[m.utedag]||(data.uke.uteaktiviteter[m.utedag]=[]);if(!arr.some(e=>e.tekst.toLowerCase().includes("utemiddag")))arr.push({tid:"",tekst:"🔥 Utemiddag ute"});lagre();byggMiddagside();byggUkeplan();toast(`Ukesmeny «${m.navn}» lagt inn ✓ (utemiddag ${UKEDAG_KORT[m.utedag]})`);}
+function tegnGalleri(){const kun=$("#kunSunne").checked;const gal=$("#oppGalleri");gal.innerHTML="";OPPSKRIFTER.filter(o=>!kun||o.sunn).forEach(o=>{const d=document.createElement("div");d.className="opp-kort";d.innerHTML=`${o.sunn?'<span class="sunn-merke">🥗 sunn</span>':''}<div class="em">${o.em}</div><div class="nv">${esc(o.navn)}</div><div class="ti">⏱️ ${o.tid} min</div>`;d.addEventListener("click",()=>apneOppskrift(o.id,null));gal.appendChild(d);});}
+$("#kunSunne").addEventListener("change",tegnGalleri);
+function trekkForslag(n){const k=[...OPPSKRIFTER],ut=[];for(let i=0;i<n&&k.length;i++)ut.push(k.splice(Math.floor(Math.random()*k.length),1)[0]);return ut;}
+function skaler(a,base,p){return Math.round(a*p/base*100)/100;}
+function apneOppskrift(id,dag){const o=OPP_MAP[id];if(!o)return;modalRett=id;modalDag=dag;modalPorsjoner=o.base;$("#mEm").textContent=o.em;$("#mNavn").textContent=o.navn;$("#mMeta").innerHTML=`⏱️ ${o.tid} min ${o.sunn?'· <span class="sunn-merke">🥗 sunn</span>':''}`;const sel=$("#mDagVelg");sel.innerHTML=UKEDAGER.map((d,i)=>`<option value="${i}" ${i===dag?"selected":""}>${d}</option>`).join("");sel.classList.toggle("skjult",dag!==null);tegnModal();$("#modalBg").classList.add("vis");}
+function tegnModal(){const o=OPP_MAP[modalRett];if(!o)return;$("#mAnt").textContent=modalPorsjoner;$("#mIng").innerHTML=o.ing.map(([n,a,e])=>`<li><span>${esc(n)}</span><span class="m">${skaler(a,o.base,modalPorsjoner)} ${esc(e)}</span></li>`).join("");$("#mFrem").innerHTML=o.frem.map(s=>`<li>${esc(s)}</li>`).join("");}
+$("#mMinus").addEventListener("click",()=>{if(modalPorsjoner>2){modalPorsjoner--;tegnModal();}});
+$("#mPluss").addEventListener("click",()=>{if(modalPorsjoner<5){modalPorsjoner++;tegnModal();}});
+$("#modalLukk").addEventListener("click",()=>$("#modalBg").classList.remove("vis"));
+$("#modalBg").addEventListener("click",e=>{if(e.target===$("#modalBg"))$("#modalBg").classList.remove("vis");});
+$("#mVelgDag").addEventListener("click",()=>{const dag=modalDag!==null?modalDag:+$("#mDagVelg").value;data.middager[dag]=modalRett;lagre();byggMiddagside();tegnMiddagcelle(dag);$("#modalBg").classList.remove("vis");toast(`${OPP_MAP[modalRett].navn} satt til ${UKEDAGER[dag]} ✓`);});
+$("#mLeggHandle").addEventListener("click",()=>{const o=OPP_MAP[modalRett];o.ing.forEach(([n,a,e])=>leggHandlevare(`${skaler(a,o.base,modalPorsjoner)} ${e} ${n}`,o.navn));lagre();tegnHandle();toast("Lagt i handleliste 🛒");});
+
+/* ---------- Handleliste ---------- */
+function leggHandlevare(t,kilde){data.handle.push({t,d:false,kilde:kilde||""});}
+function tegnHandle(){const c=$("#handleListe");c.innerHTML="";if(!data.handle.length){c.innerHTML=`<div style="color:var(--ink2);font-size:14px">Handlelista er tom.</div>`;return;}const view=data.handle.map((h,idx)=>({h,idx})).sort((a,b)=>(a.h.kilde||"ÿ").localeCompare(b.h.kilde||"ÿ","no"));view.forEach(({h,idx})=>{const d=document.createElement("div");d.className="liste-rad";d.innerHTML=`<input type="checkbox" ${h.d?"checked":""}/><span class="t ${h.d?"ferdig":""}">${esc(h.t)}</span>${h.kilde?`<span class="kilde-tag">${esc(h.kilde)}</span>`:""}<button class="x">✕</button>`;d.querySelector("input").addEventListener("change",()=>{h.d=!h.d;tegnHandle();lagre();});d.querySelector(".x").addEventListener("click",()=>{data.handle.splice(idx,1);tegnHandle();lagre();});c.appendChild(d);});}
+function leggHandleManuelt(){const i=$("#handleInput");const v=i.value.trim();if(!v)return;leggHandlevare(v,"");i.value="";tegnHandle();lagre();}
+$("#handleLegg").addEventListener("click",leggHandleManuelt);$("#handleInput").addEventListener("keydown",e=>{if(e.key==="Enter")leggHandleManuelt();});
+$("#tommHandle").addEventListener("click",()=>{data.handle=data.handle.filter(h=>!h.d);tegnHandle();lagre();});
+$("#handleBtn").addEventListener("click",()=>{data.handle=data.handle.filter(h=>!h.kilde);let lagt=0;for(let i=0;i<7;i++){const rett=data.middager[i]||data.innst.standardMiddag[i];const o=rett?OPP_MAP[rett]:null;if(o){o.ing.forEach(([n,a,e])=>{leggHandlevare(`${a} ${e} ${n}`,`${UKEDAG_KORT[i]} · ${o.navn}`);lagt++;});}}lagre();tegnHandle();toast(lagt?`La til ${lagt} varer fra ukas middager 🛒`:"Ingen middager valgt ennå");});
+/* =========================================================
+   JOSEFINE – OPPGAVER
+   ========================================================= */
+function tegnOppgaver(){$("#josNavn1").textContent=(data.medlemmer[2]||"Josefine")+"s oppgaver";const g=$("#oppgaveGrid");g.innerHTML="";data.oppgaver.forEach(o=>{const n=data.oppgaverAntall[o.id]||0;const d=document.createElement("div");d.className="oppgave"+(n>0?" gjort":"");d.innerHTML=`<div class="boks">${n>0?"×"+n:""}</div><div class="navn">${esc(o.navn)}<div class="liten">${o.kr} kr per gang</div></div><div class="hoyre"><div class="kr">${n*o.kr} kr</div><button class="minus" title="Trekk fra">−</button><button class="slett" title="Slett">🗑️</button></div>`;d.addEventListener("click",e=>{if(e.target.closest(".slett")){data.oppgaver=data.oppgaver.filter(x=>x.id!==o.id);delete data.oppgaverAntall[o.id];beregnSum();tegnOppgaver();lagre();return;}if(e.target.closest(".minus")){data.oppgaverAntall[o.id]=Math.max(0,(data.oppgaverAntall[o.id]||0)-1);beregnSum();tegnOppgaver();lagre();return;}data.oppgaverAntall[o.id]=(data.oppgaverAntall[o.id]||0)+1;beregnSum();tegnOppgaver();lagre();});g.appendChild(d);});}
+function beregnSum(){let s=data.rydde.belonningSum||0;data.oppgaver.forEach(o=>{s+=(data.oppgaverAntall[o.id]||0)*(Number(o.kr)||0);});data.sumOpptjent=s;const el=$("#josSum");if(el)el.textContent=s;}
+$("#leggOppgave").addEventListener("click",()=>{const n=$("#nyOppgaveNavn").value.trim();const k=parseInt($("#nyOppgaveKr").value,10);if(!n||isNaN(k)){toast("Skriv navn og beløp");return;}data.oppgaver.push({id:"o"+Date.now(),navn:n,kr:k});$("#nyOppgaveNavn").value="";$("#nyOppgaveKr").value="";tegnOppgaver();lagre();});
+$("#nullstillUke").addEventListener("click",()=>{if(!confirm("Nullstille ukas opptjening? Alle antall og belønninger settes til 0."))return;data.oppgaverAntall={};data.rydde.belonningSum=0;beregnSum();tegnOppgaver();lagre();toast("Ukas opptjening nullstilt ↺");});
+
+/* =========================================================
+   JOSEFINE – RYDDING
+   ========================================================= */
+const RYDDE_STEG=["Sett på musikk eller en timer på 20 minutter","Legg skitne klær i skittentøyskurven","Legg rene klær i skap/skuffer","Kast søppel","Ta kopper, fat og flasker ut på kjøkkenet","Legg leker på plass","Rydd skrivebord/pult","Rydd gulvet","Støvsug rommet","Re opp sengen","Sjekk en siste gang: Ser rommet klart ut?"];
+function nesteRyddeFrist(){let d=new Date();d.setHours(0,0,0,0);for(let i=0;i<60;i++){if(d.getDay()===2&&erOddetallsuke(d))return new Date(d);d.setDate(d.getDate()+1);}return null;}
+function tegnRydding(){const ol=$("#ryddeSteg");ol.innerHTML="";RYDDE_STEG.forEach((s,i)=>{const li=document.createElement("li");li.className=data.rydde.steg[i]?"ok":"";li.textContent=s;li.addEventListener("click",()=>{data.rydde.steg[i]=!data.rydde.steg[i];tegnRydding();lagre();});ol.appendChild(li);});const frist=nesteRyddeFrist();const denne=erOddetallsuke(new Date());const boks=$("#ryddeFristBoks");$("#ryddeFrist").textContent=frist?frist.toLocaleDateString("no-NO",{weekday:"long",day:"numeric",month:"long"}):"–";boks.classList.toggle("denne",denne);boks.querySelector(".lab").textContent=denne?"Frist DENNE uka (oddetallsuke)":"Neste frist";$("#ryddeStatus").textContent=data.rydde.steg.every(Boolean)?"Alle steg er gjort! 🎉":"";}
+$("#ryddeFullfor").addEventListener("click",()=>{if(!data.rydde.steg.every(Boolean)){if(!confirm("Ikke alle steg er huket av. Marker som ferdig likevel?"))return;}const naa=new Date();const uke=isoUke(naa);const denne=erOddetallsuke(naa);const innenFrist=denne&&naa.getDay()<=2&&naa.getDay()!==0;if(innenFrist&&data.rydde.sistBelonnetUke!==uke){data.rydde.belonningSum=(data.rydde.belonningSum||0)+25;data.rydde.sistBelonnetUke=uke;beregnSum();toast("Bra jobba! +25 kr 🐷");}else if(data.rydde.sistBelonnetUke===uke)toast("Allerede belønnet denne uka ✓");else toast("Rom markert ryddet. (Utenfor frist – ingen belønning.)");data.rydde.steg=Array(11).fill(true);tegnRydding();tegnOppgaver();lagre();});
+$("#ryddeNullstill").addEventListener("click",()=>{data.rydde.steg=Array(11).fill(false);tegnRydding();lagre();});
+
+/* =========================================================
+   KALENDER (iCal/ICS) – Nivå 1 (URL) + Nivå 2 (fil)
+   ========================================================= */
+function icsUnescape(s){return (s||"").replace(/\\n/gi," ").replace(/\\,/g,",").replace(/\\;/g,";").replace(/\\\\/g,"\\").trim();}
+function icsDato(s){if(!s)return null;s=s.trim();const m=s.match(/(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(!m)return null;const Y=+m[1],Mo=+m[2]-1,D=+m[3];if(m[4]===undefined)return new Date(Y,Mo,D);const h=+m[4],mi=+m[5],se=+(m[6]||0);if(m[7])return new Date(Date.UTC(Y,Mo,D,h,mi,se));return new Date(Y,Mo,D,h,mi,se);}
+function parseICS(txt){txt=(txt||"").replace(/\r\n/g,"\n").replace(/\r/g,"\n").replace(/\n[ \t]/g,"");const blocks=txt.split("BEGIN:VEVENT").slice(1);const ut=[];blocks.forEach(b=>{const seg=b.split("END:VEVENT")[0];const linje=k=>{const m=seg.match(new RegExp("(?:^|\\n)"+k+"[^:\\n]*:([^\\n]*)"));return m?m[1]:"";};const dt=(seg.match(/(?:^|\n)DTSTART[^:\n]*:([^\n]*)/)||[])[1];const dte=(seg.match(/(?:^|\n)DTEND[^:\n]*:([^\n]*)/)||[])[1];const start=icsDato(dt);if(!start)return;const slutt=icsDato(dte);ut.push({uid:icsUnescape(linje("UID"))||("e"+Math.random().toString(36).slice(2)),tittel:icsUnescape(linje("SUMMARY"))||"(uten tittel)",sted:icsUnescape(linje("LOCATION")),beskrivelse:icsUnescape(linje("DESCRIPTION")),start:start.toISOString(),slutt:slutt?slutt.toISOString():null});});return ut;}
+function lagreKalenderEvents(ev,kilde){ev.forEach(e=>e.kilde=kilde);data.kalender.events=ev;data.kalender.sisteOppdatering=new Date().toISOString();lagre();byggUkeplan();oppdaterKalStatus();}
+async function hentKalender(){const url=(data.kalender.url||"").trim();if(!url){oppdaterKalStatus();return;}const proxy=(data.kalender.proxy||"").trim();const full=proxy?(proxy+encodeURIComponent(url)):url;try{const r=await fetch(full,{headers:{"Accept":"text/calendar"}});if(!r.ok)throw new Error("HTTP "+r.status);const txt=await r.text();const ev=parseICS(txt);if(!ev.length)throw new Error("ingen arrangementer funnet");lagreKalenderEvents(ev,/spond/i.test(url)?"spond":"ics");toast("Kalender oppdatert ✓");}catch(e){oppdaterKalStatus("Henting feilet ("+e.message+")"+(proxy?"":" – mange feeds krever en CORS-proxy."));}}
+function oppdaterKalStatus(feil){const el=$("#kalStatus");if(!el)return;if(feil){el.className="status-linje status-feil";el.textContent=feil;return;}const n=(data.kalender.events||[]).length;if(!n){el.className="status-linje";el.textContent="Ingen kalender lastet ennå.";return;}const sist=data.kalender.sisteOppdatering?new Date(data.kalender.sisteOppdatering).toLocaleString("no-NO",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"–";el.className="status-linje status-ok";el.textContent=n+" arrangementer lastet · sist oppdatert "+sist;}
+$("#kalHentBtn").addEventListener("click",()=>{lesInnstillinger();hentKalender();});
+$("#oppdaterKalBtn").addEventListener("click",()=>{if(!(data.kalender.url||"").trim()){toast("Legg inn kalender-URL under Innstillinger først");byttSide("innstillinger");return;}hentKalender();});
+$("#kalFil").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const l=new FileReader();l.onload=()=>{try{const ev=parseICS(l.result);if(!ev.length){toast("Fant ingen arrangementer i fila");return;}lagreKalenderEvents(ev,/spond/i.test(l.result)?"spond":"fil");toast("Importerte "+ev.length+" arrangementer ✓");}catch(err){toast("Kunne ikke lese .ics-fila");}};l.readAsText(f);e.target.value="";});
+$("#kalTomBtn").addEventListener("click",()=>{data.kalender.events=[];data.kalender.sisteOppdatering=null;lagre();byggUkeplan();oppdaterKalStatus();toast("Kalenderaktiviteter fjernet");});
+
+/* =========================================================
+   SKOLERUTE
+   ========================================================= */
+function tegnFri(){const c=$("#friListe");if(!c)return;c.innerHTML="";const sort=[...data.skole.fridager].sort((a,b)=>a.dato.localeCompare(b.dato));if(!sort.length){c.innerHTML='<div class="hjelp">Ingen fridager registrert.</div>';}sort.forEach(f=>{const d=document.createElement("div");d.className="fri-rad";const dvis=new Date(f.dato+"T00:00").toLocaleDateString("no-NO",{weekday:"short",day:"numeric",month:"short"});d.innerHTML=`<span class="fa" style="font-weight:700">${dvis}</span><span class="fa">${esc(f.aarsak||"Fri")}</span><button class="x">✕</button>`;d.querySelector(".x").addEventListener("click",()=>{data.skole.fridager=data.skole.fridager.filter(x=>!(x.dato===f.dato&&x.aarsak===f.aarsak));tegnFri();lagre();byggUkeplan();});c.appendChild(d);});}
+function leggRekkeFri(fra,til,aarsak){const d=new Date(fra+"T00:00"),slutt=new Date(til+"T00:00");while(d<=slutt){const wd=d.getDay();if(wd!==0&&wd!==6){const key=ymd(d);if(!data.skole.fridager.some(f=>f.dato===key))data.skole.fridager.push({dato:key,aarsak});}d.setDate(d.getDate()+1);}}
+$("#leggFri").addEventListener("click",()=>{const dato=$("#nyFriDato").value;const aarsak=$("#nyFriAarsak").value.trim()||"Fri";if(!dato){toast("Velg en dato");return;}if(!data.skole.fridager.some(f=>f.dato===dato))data.skole.fridager.push({dato,aarsak});$("#nyFriDato").value="";$("#nyFriAarsak").value="";tegnFri();lagre();byggUkeplan();});
+$("#skoleTrondheim").addEventListener("click",()=>{leggRekkeFri("2025-09-29","2025-10-03","Høstferie");leggRekkeFri("2025-12-22","2026-01-02","Juleferie");leggRekkeFri("2026-02-23","2026-02-27","Vinterferie");leggRekkeFri("2026-03-30","2026-04-06","Påskeferie");leggRekkeFri("2026-05-01","2026-05-01","1. mai");leggRekkeFri("2026-05-14","2026-05-14","Kristi himmelfartsdag");leggRekkeFri("2026-05-25","2026-05-25","2. pinsedag");lagre();tegnFri();byggUkeplan();toast("La inn antatt skolerute 2025/26 – kontrollér mot offisiell rute");});
+$("#skoleImport").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const l=new FileReader();l.onload=()=>{try{let arr=[];const t=l.result.trim();if(t[0]==="["||t[0]==="{"){const j=JSON.parse(t);arr=Array.isArray(j)?j:(j.fridager||[]);}else{arr=t.split(/\r?\n/).filter(Boolean).map(line=>{const p=line.split(/[,;]/);return{dato:(p[0]||"").trim(),aarsak:p.slice(1).join(",").trim()};});}let n=0;arr.forEach(x=>{if(x&&/^\d{4}-\d{2}-\d{2}$/.test(x.dato)&&!data.skole.fridager.some(f=>f.dato===x.dato)){data.skole.fridager.push({dato:x.dato,aarsak:x.aarsak||"Fri"});n++;}});lagre();tegnFri();byggUkeplan();toast("Importerte "+n+" fridager ✓");}catch(err){toast("Kunne ikke lese (forventer CSV «dato,årsak» eller JSON)");}};l.readAsText(f);e.target.value="";});
+$("#skoleTom").addEventListener("click",()=>{if(!confirm("Fjerne alle registrerte fridager?"))return;data.skole.fridager=[];lagre();tegnFri();byggUkeplan();toast("Fridager tømt");});
+$("#aapnePdfLenke").addEventListener("click",()=>{const u=$("#setSkolePdfLenke").value.trim();if(!u){toast("Ingen lenke lagt inn");return;}data.skole.pdfLenke=u;lagre();window.open(u,"_blank","noopener");});
+function aapneDataUrl(durl){try{const arr=durl.split(",");const mime=(arr[0].match(/:(.*?);/)||[])[1]||"application/octet-stream";const bin=atob(arr[1]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:mime}));window.open(url,"_blank","noopener");}catch(e){window.open(durl,"_blank","noopener");}}
+$("#skolePdfFil").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(f.size>3.5*1024*1024){toast("PDF for stor til lokal lagring (>3,5 MB). Bruk PDF-lenke i stedet.");return;}const l=new FileReader();l.onload=()=>{try{localStorage.setItem(KEY_PDF,l.result);data.skole.pdfNavn=f.name;lagre();oppdaterSkoleFilStatus();toast("PDF lagret ✓");}catch(err){toast("Klarte ikke lagre PDF (for stor?)");}};l.readAsDataURL(f);e.target.value="";});
+$("#aapnePdfFil").addEventListener("click",()=>{let d=null;try{d=localStorage.getItem(KEY_PDF);}catch(e){}if(!d){toast("Ingen lagret PDF");return;}aapneDataUrl(d);});
+$("#bildeplanFil").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const l=new FileReader();l.onload=()=>{const img=new Image();img.onload=()=>{const maks=1200;let w=img.width,h=img.height;if(w>maks||h>maks){const s=Math.min(maks/w,maks/h);w=Math.round(w*s);h=Math.round(h*s);}const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);const durl=cv.toDataURL("image/jpeg",0.72);try{localStorage.setItem(KEY_BILDE,durl);data.skole.bildeNavn=f.name;data.skole.bildeDato=new Date().toISOString();lagre();tegnBildeplan();oppdaterSkoleFilStatus();toast("Bildeplan lagret ✓");}catch(err){toast("Bildet ble for stort å lagre");}};img.src=l.result;};l.readAsDataURL(f);e.target.value="";});
+$("#bildeplanFjern").addEventListener("click",()=>{try{localStorage.removeItem(KEY_BILDE);}catch(e){}data.skole.bildeNavn="";data.skole.bildeDato=null;lagre();tegnBildeplan();oppdaterSkoleFilStatus();toast("Bilde fjernet");});
+function oppdaterSkoleFilStatus(){const el=$("#skoleFilStatus");if(!el)return;let pdf=null,bilde=null;try{pdf=localStorage.getItem(KEY_PDF);bilde=localStorage.getItem(KEY_BILDE);}catch(e){}const d=[];if(pdf)d.push("PDF: "+(data.skole.pdfNavn||"lagret"));if(bilde)d.push("Bilde: "+(data.skole.bildeNavn||"lagret"));el.className="status-linje"+(d.length?" status-ok":"");el.textContent=d.length?d.join(" · "):"Ingen filer lagret.";}
+$("#setVisSkole").addEventListener("change",e=>{data.skole.visSkole=e.target.checked;lagre();byggUkeplan();});
+
+/* =========================================================
+   INNSTILLINGER
+   ========================================================= */
+function byggInnstillinger(){
+  const mf=$("#medlemFelt");mf.innerHTML="";data.medlemmer.forEach((m,i)=>{const f=document.createElement("div");f.className="felt";f.innerHTML=`<input value="${esc(m)}" data-medlem="${i}"/>`;f.querySelector("input").addEventListener("input",e=>{data.medlemmer[i]=e.target.value;lagre();tegnHjemme();});mf.appendChild(f);});
+  $("#setUteakt").value=data.innst.uteForslag.join("\n");$("#setFritid").value=data.innst.fritidForslag.join("\n");$("#setDavid").value=data.innst.davidForslag.join("\n");$("#setMaria").value=data.innst.mariaForslag.join("\n");$("#setBarn").value=data.innst.barnForslag.join("\n");
+  $("#setBussLinje").value=data.innst.bussLinje;$("#setStopId").value=data.innst.stopId;$("#setStopSok").value=data.innst.stopSok;$("#setSkjulRetning").value=data.innst.bussSkjulRetning;$("#setWeb3").value=data.innst.web3formKey;
+  $("#setKalUrl").value=data.kalender.url||"";$("#setKalProxy").value=data.kalender.proxy||"";$("#setVisSkole").checked=!!data.skole.visSkole;$("#setSkolePdfLenke").value=data.skole.pdfLenke||"";
+  const sm=$("#setStandardMiddag");sm.innerHTML="";for(let i=0;i<7;i++){const f=document.createElement("div");f.className="felt";let opts=`<option value="">– ingen –</option>`+OPPSKRIFTER.map(o=>`<option value="${o.id}" ${data.innst.standardMiddag[i]===o.id?"selected":""}>${o.em} ${esc(o.navn)}</option>`).join("");f.innerHTML=`<label>${UKEDAGER[i]}</label><select data-dag="${i}">${opts}</select>`;f.querySelector("select").addEventListener("change",e=>{data.innst.standardMiddag[+e.target.dataset.dag]=e.target.value;lagre();byggMiddagside();tegnMiddagcelle(+e.target.dataset.dag);});sm.appendChild(f);}
+  tegnFaste();tegnFri();oppdaterKalStatus();oppdaterSkoleFilStatus();
+}
+function lesInnstillinger(){const linjer=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);data.innst.uteForslag=linjer($("#setUteakt").value);data.innst.fritidForslag=linjer($("#setFritid").value);data.innst.davidForslag=linjer($("#setDavid").value);data.innst.mariaForslag=linjer($("#setMaria").value);data.innst.barnForslag=linjer($("#setBarn").value);data.innst.bussLinje=$("#setBussLinje").value.trim()||"10";data.innst.stopId=$("#setStopId").value.trim();data.innst.stopSok=$("#setStopSok").value.trim()||"Utleirmarka";data.innst.bussSkjulRetning=$("#setSkjulRetning").value;data.innst.web3formKey=$("#setWeb3").value.trim();data.kalender.url=$("#setKalUrl").value.trim();data.kalender.proxy=$("#setKalProxy").value.trim();data.skole.pdfLenke=$("#setSkolePdfLenke").value.trim();lagre();byggUkeplan();}
+["#setUteakt","#setFritid","#setDavid","#setMaria","#setBarn","#setBussLinje","#setStopId","#setStopSok","#setSkjulRetning","#setWeb3","#setKalUrl","#setKalProxy","#setSkolePdfLenke"].forEach(s=>{const el=$(s);if(el)el.addEventListener("change",lesInnstillinger);});
+
+function tegnFaste(){const c=$("#fasteListe");c.innerHTML="";data.innst.fasteAktiviteter.forEach((f,idx)=>{const d=document.createElement("div");d.className="faste-rad";const radOpts=FASTE_RADER.map(r=>`<option value="${r}" ${f.rad===r?"selected":""}>${RAD_NAVN[r]}</option>`).join("");const dagOpts=UKEDAGER.map((d2,i)=>`<option value="${i}" ${f.dag===i?"selected":""}>${UKEDAG_KORT[i]}</option>`).join("");d.innerHTML=`<select class="fr-rad">${radOpts}</select><select class="fr-dag">${dagOpts}</select><input type="time" class="fr-tid" value="${esc(f.tid||"")}" style="width:100px"><input type="text" class="ft fr-tekst" value="${esc(f.tekst||"")}" placeholder="Aktivitet"><button class="x">✕</button>`;d.querySelector(".fr-rad").addEventListener("change",e=>{f.rad=e.target.value;lagre();});d.querySelector(".fr-dag").addEventListener("change",e=>{f.dag=+e.target.value;lagre();});d.querySelector(".fr-tid").addEventListener("input",e=>{f.tid=e.target.value;lagre();});d.querySelector(".fr-tekst").addEventListener("input",e=>{f.tekst=e.target.value;lagre();});d.querySelector(".x").addEventListener("click",()=>{data.innst.fasteAktiviteter.splice(idx,1);tegnFaste();lagre();});c.appendChild(d);});}
+$("#leggFast").addEventListener("click",()=>{data.innst.fasteAktiviteter.push({rad:"josefine",dag:1,tid:"",tekst:""});tegnFaste();lagre();});
+
+/* Forslag */
+async function sendForslag(){const tekst=$("#forslagTekst").value.trim();const navn=$("#forslagNavn").value.trim();if(!tekst){toast("Skriv et forslag først");return;}data.forslag.push({navn,tekst,dato:new Date().toISOString()});lagre();const key=(data.innst.web3formKey||"").trim();if(key){try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({access_key:key,subject:"Forslag til Familieplanlegger",from_name:navn||"Familieplanlegger",message:tekst})});const j=await r.json();if(j.success){toast("Forslag sendt ✓");$("#forslagTekst").value="";return;}throw 0;}catch(e){toast("Autosending feilet – åpner e-post");}}mailtoForslag(navn,tekst);$("#forslagTekst").value="";}
+function mailtoForslag(navn,tekst){const body=(navn?("Fra: "+navn+"\n\n"):"")+tekst;window.location.href="mailto:"+FORSLAG_EPOST+"?subject="+encodeURIComponent("Forslag til Familieplanlegger")+"&body="+encodeURIComponent(body);toast("E-postutkast åpnet");}
+$("#forslagSend").addEventListener("click",sendForslag);
+
+/* Data */
+$("#eksportBtn").addEventListener("click",()=>{const b=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="familieplan-"+new Date().toISOString().slice(0,10)+".json";a.click();});
+$("#importFil").addEventListener("change",e=>{const fil=e.target.files[0];if(!fil)return;const l=new FileReader();l.onload=()=>{try{data=flettInn(standardData(),JSON.parse(l.result));migrer();lagre();tegnAlt();toast("Data importert ✓");}catch(err){toast("Kunne ikke lese fila");}};l.readAsText(fil);e.target.value="";});
+$("#nullstillAlt").addEventListener("click",()=>{if(!confirm("Slette ALL data og starte på nytt? Kan ikke angres."))return;data=standardData();try{localStorage.removeItem(LAGER_NOKKEL);localStorage.removeItem(KEY_BILDE);localStorage.removeItem(KEY_PDF);}catch(e){}tegnAlt();toast("All data nullstilt");});
+
+/* =========================================================
+   SØNDAGSPLANLEGGING
+   ========================================================= */
+$("#sondagBtn").addEventListener("click",apneSondag);
+$("#sondagLukk").addEventListener("click",()=>$("#sondagBg").classList.remove("vis"));
+$("#sondagBg").addEventListener("click",e=>{if(e.target===$("#sondagBg"))$("#sondagBg").classList.remove("vis");});
+function apneSondag(){
+  const c=$("#sondagInnhold");
+  const mangler=[];for(let i=0;i<7;i++){if(!(data.middager[i]||data.innst.standardMiddag[i]))mangler.push(UKEDAGER[i]);}
+  let h=`<h4>1. Middager</h4>`;
+  h+= mangler.length?`<p style="margin:0 0 8px">Mangler middag: <b>${mangler.join(", ")}</b></p><button class="btn sek liten" id="sdMiddag">Gå til middagsplan</button>`:`<p style="margin:0;color:var(--skog);font-weight:800">Alle dager har middag ✓</p>`;
+  h+=`<h4>2. Faste aktiviteter & kalender</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sek liten" id="sdFaste">➕ Sett inn faste</button><button class="btn sek liten" id="sdKal">🔄 Oppdater Josefines kalender</button></div>`;
+  h+=`<h4>3. Levering & henting (man–fre)</h4><div class="sondag-henting" id="sdTransport"></div>`;
+  h+=`<h4>4. Ukens beskjed</h4><textarea id="sdBeskjed" style="width:100%;border:1px solid var(--linje);border-radius:10px;padding:10px;min-height:60px" placeholder="Skriv ukens beskjed …">${esc(data.beskjed)}</textarea>`;
+  h+=`<div class="modal-knapper"><button class="btn" id="sdFerdig">Ferdig 🎉</button></div>`;
+  c.innerHTML=h;
+  const td=$("#sdTransport");
+  for(let i=0;i<5;i++){
+    const lev=data.uke.levering[i]||{tid:"",hvem:""};const hen=data.uke.henting[i]||{tid:"",hvem:""};
+    const opt=v=>`<option value="">–</option>`+data.innst.hentingValg.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("");
+    const rad=document.createElement("div");rad.className="sh-rad";
+    rad.innerHTML=`<span class="sh-dag">${UKEDAG_KORT[i]}</span><span style="font-size:12px;color:var(--ink2);width:54px">Lev:</span><input type="time" class="sh-tid" data-t="levering" data-d="${i}" value="${esc(lev.tid)}"><select class="sh-hvem" data-t="levering" data-d="${i}">${opt(lev.hvem)}</select>`;
+    const rad2=document.createElement("div");rad2.className="sh-rad";
+    rad2.innerHTML=`<span class="sh-dag"></span><span style="font-size:12px;color:var(--ink2);width:54px">Hent:</span><input type="time" class="sh-tid" data-t="henting" data-d="${i}" value="${esc(hen.tid)}"><select class="sh-hvem" data-t="henting" data-d="${i}">${opt(hen.hvem)}</select>`;
+    td.appendChild(rad);td.appendChild(rad2);
+  }
+  td.querySelectorAll(".sh-tid").forEach(inp=>inp.addEventListener("input",e=>{data.uke[e.target.dataset.t][+e.target.dataset.d].tid=e.target.value;lagre();oppdaterCelle(e.target.dataset.t,+e.target.dataset.d);}));
+  td.querySelectorAll(".sh-hvem").forEach(sel=>sel.addEventListener("change",e=>{data.uke[e.target.dataset.t][+e.target.dataset.d].hvem=e.target.value;lagre();oppdaterCelle(e.target.dataset.t,+e.target.dataset.d);}));
+  $("#sdBeskjed").addEventListener("input",e=>{data.beskjed=e.target.value;$("#ukeBeskjed").value=e.target.value;autoHoyde($("#ukeBeskjed"));lagre();});
+  const mid=$("#sdMiddag");if(mid)mid.addEventListener("click",()=>{$("#sondagBg").classList.remove("vis");byttSide("middager");});
+  $("#sdFaste").addEventListener("click",settInnFaste);
+  $("#sdKal").addEventListener("click",()=>{if(!(data.kalender.url||"").trim()){toast("Legg inn kalender-URL under Innstillinger");}else hentKalender();});
+  $("#sdFerdig").addEventListener("click",()=>{$("#sondagBg").classList.remove("vis");toast("Neste uke er klar 🎉");});
+  $("#sondagBg").classList.add("vis");
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function tegnAlt(){
+  $("#dagensFokus").value=data.fokus;$("#ukeBeskjed").value=data.beskjed;
+  byggUkeplan();byggMiddagside();tegnPostit();tegnHjemme();tegnPakke();tegnHandle();tegnOppgaver();tegnRydding();tegnBildeplan();byggInnstillinger();beregnSum();
+  brukRekkefolge($("#hoyrekol"),"modulSidebar");brukRekkefolge($("#miniGrid"),"modulMini");
+  settOppDrag($("#hoyrekol"),"modulSidebar");settOppDrag($("#miniGrid"),"modulMini");
+  oppdaterJosBadge();
+  setTimeout(()=>{autoHoyde($("#dagensFokus"));autoHoyde($("#ukeBeskjed"));},0);
+}
+function init(){
+  lastInn();visDato();visKlokke();tegnAlt();
+  startBuss();hentByvaer();hentKalender();
+  setInterval(visKlokke,30000);
+  setInterval(()=>{visDato();oppdaterJosBadge();},3600000);
+  setInterval(hentKalender,3600000);
+}
+init();
+</script>
+</body>
+</html>

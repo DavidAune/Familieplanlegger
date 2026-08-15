@@ -1,0 +1,68 @@
+/* ============================================================
+   Utskrift – ta med ukeplanen, la resten ligge igjen på skjermen
+   ============================================================ */
+
+@media print {
+  header,
+  .topp-knapper,
+  nav.faner,
+  .uke-verktoy,
+  .dra,
+  .bussboks,
+  .byvaer-boks,
+  .fokusboks.beskjed,
+  .modal-bg,
+  .toast,
+  .plan-rediger,
+  .side-topp .rad,
+  .btn {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 12px;
+  }
+
+  main {
+    padding: 0;
+    max-width: none;
+  }
+
+  .ukeplan-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .kort,
+  .uketabell {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+
+  .postit {
+    transform: none;
+    box-shadow: none;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+
+  .hero {
+    background: none !important;
+    color: #000;
+    border: 1px solid #ccc;
+  }
+
+  .idag-grid {
+    display: block;
+  }
+
+  .idag-grid > * {
+    margin-bottom: 12px;
+  }
+
+  a[href]::after {
+    content: "";
+  }
+}

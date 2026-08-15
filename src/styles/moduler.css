@@ -1,0 +1,334 @@
+/* ============================================================
+   Sidespalte-moduler: post-it, buss, byvær, bildeplan,
+   hjemmeoppgaver og pakkeliste.
+   ============================================================ */
+
+.hoyrekol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---------- Post-it ---------- */
+.postit {
+  background: var(--gul);
+  border-radius: 4px;
+  padding: 18px 16px 16px;
+  box-shadow: var(--sk2);
+  transform: rotate(-1.4deg);
+  position: relative;
+}
+
+.postit::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(2deg);
+  width: 74px;
+  height: 22px;
+  background: var(--tape);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.postit h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: var(--gul-tekst);
+}
+
+.postit ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.postit li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.12);
+}
+
+.postit li.tom {
+  color: var(--gul-tekst);
+  opacity: 0.7;
+  font-size: 14px;
+  border-bottom: none;
+}
+
+.postit li input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+
+.postit li span {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gul-tekst);
+}
+
+.postit li span.ferdig {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.postit li .x {
+  background: none;
+  border: none;
+  color: var(--gul-tekst);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.7;
+}
+
+.postit .legg {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.postit .legg input {
+  flex: 1;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #3a3000;
+}
+
+.postit .legg button {
+  background: var(--gul-tekst);
+  color: var(--gul);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ---------- Buss ---------- */
+.bussboks,
+.byvaer-boks,
+.bildeplan-boks {
+  padding: 14px 16px;
+}
+
+.bussboks h3,
+.byvaer-boks h3,
+.bildeplan-boks h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bussboks h3 .under {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.busslinje {
+  background: var(--skog);
+  color: var(--paa-merke);
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.avgang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linje);
+}
+
+.avgang:last-child {
+  border-bottom: none;
+}
+
+.avgang .tid {
+  font-weight: 800;
+  font-size: 17px;
+  min-width: 52px;
+}
+
+.avgang .dest {
+  flex: 1;
+  font-size: 14px;
+  color: var(--ink2);
+}
+
+.avgang .rt {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.rt.bra {
+  background: var(--gronn-ok-bg);
+  color: var(--gronn-ok);
+}
+
+.rt.sein {
+  background: var(--rod-bg);
+  color: var(--rod);
+}
+
+.oppdatert {
+  font-size: 11px;
+  color: var(--ink2);
+  margin-top: 8px;
+}
+
+/* ---------- Byvær ---------- */
+.byrad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linje);
+}
+
+.byrad:last-child {
+  border-bottom: none;
+}
+
+.byrad .em {
+  font-size: 24px;
+  width: 30px;
+  text-align: center;
+}
+
+.byrad .navn {
+  flex: 1;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.byrad .temp {
+  font-weight: 800;
+  font-size: 17px;
+  min-width: 46px;
+  text-align: right;
+}
+
+.byrad .liten {
+  font-size: 12px;
+  color: var(--ink2);
+  min-width: 74px;
+  text-align: right;
+}
+
+/* ---------- Bildeplan ---------- */
+.bildeplan-boks img {
+  width: 100%;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 8px;
+  border: 1px solid var(--linje);
+}
+
+.bildeplan-tom {
+  color: var(--ink2);
+  font-size: 13px;
+}
+
+/* ---------- Hjemmeoppgaver ---------- */
+.hjemme-rad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linje);
+  flex-wrap: wrap;
+}
+
+.hjemme-rad input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--skog);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hjemme-rad .t {
+  flex: 1;
+  min-width: 120px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hjemme-rad .t.ferdig {
+  text-decoration: line-through;
+  color: var(--ink2);
+  font-weight: 400;
+}
+
+.hjemme-rad .ansv {
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hjemme-rad .frist {
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 13px;
+  width: 140px;
+}
+
+.hjemme-rad .x {
+  background: none;
+  border: none;
+  color: var(--ink2);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* ---------- Pakkeliste ---------- */
+.pakke-faner {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.pakke-faner button {
+  flex: 1;
+  min-width: 80px;
+  border: 1px solid var(--linje);
+  background: var(--flate);
+  border-radius: 8px;
+  padding: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--ink2);
+}
+
+.pakke-faner button.aktiv {
+  background: var(--skog-bg);
+  color: var(--skog);
+  border-color: var(--skog-lys);
+}

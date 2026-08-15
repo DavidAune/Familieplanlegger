@@ -1,0 +1,128 @@
+/* ============================================================
+   Innstillinger og familie
+   ============================================================ */
+
+.innst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.innst-kort {
+  padding: 16px;
+}
+
+.innst-kort.bred {
+  grid-column: 1 / -1;
+}
+
+.innst-kort h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.faste-rad,
+.fri-rad {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.faste-rad select,
+.faste-rad input,
+.fri-rad input {
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.faste-rad .ft {
+  flex: 1;
+  min-width: 120px;
+}
+
+.fri-rad .fa {
+  flex: 1;
+  min-width: 140px;
+}
+
+.faste-rad .x,
+.fri-rad .x {
+  background: none;
+  border: none;
+  color: var(--ink2);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.rod-tekst {
+  color: var(--rod) !important;
+  border-color: var(--rod) !important;
+}
+
+/* ---------- Familiemedlemmer ---------- */
+.medlem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.medlem-kort {
+  background: var(--pap2);
+  border: 1px solid var(--linje);
+  border-top: 5px solid var(--linje-sterk);
+  border-radius: var(--r);
+  padding: 16px;
+  box-shadow: var(--sk);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.medlem-topp {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.medlem-emoji {
+  width: 54px;
+  text-align: center;
+  font-size: 24px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.medlem-navn {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 800;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.farge-velger {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.farge-prikk {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.farge-prikk.valgt {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--pap2) inset;
+}

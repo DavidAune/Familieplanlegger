@@ -1,0 +1,398 @@
+/* ============================================================
+   Ukeplan – fokusbokser, uketabell og celler
+   ============================================================ */
+
+.fokusrad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 780px) {
+  .fokusrad {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fokusboks {
+  padding: 14px 16px;
+  border-radius: var(--r);
+}
+
+.fokusboks.fokus {
+  background: linear-gradient(135deg, var(--hero-fra), var(--hero-til));
+  color: #fff;
+  border: none;
+}
+
+.fokusboks.beskjed {
+  background: var(--pap2);
+  border: 1px dashed var(--amber);
+}
+
+.fokusboks label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.fokusboks textarea {
+  width: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  min-height: 30px;
+  outline: none;
+}
+
+.fokusboks.beskjed textarea {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.fokusboks.fokus textarea::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.fokusboks.beskjed textarea::placeholder {
+  color: var(--ink2);
+  opacity: 0.7;
+}
+
+.uke-verktoy {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.ukeplan-wrap {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .ukeplan-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tabell-ramme {
+  overflow-x: auto;
+}
+
+.uketabell {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--pap2);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: var(--sk);
+  border: 1px solid var(--linje);
+}
+
+.uketabell th,
+.uketabell td {
+  border-right: 1px solid var(--linje);
+  border-bottom: 1px solid var(--linje);
+  vertical-align: top;
+  padding: 0;
+}
+
+.uketabell th:last-child,
+.uketabell td:last-child {
+  border-right: none;
+}
+
+.uketabell thead th {
+  background: var(--hover);
+  position: sticky;
+  top: 0;
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  z-index: 1;
+}
+
+.uketabell thead th.idag {
+  background: var(--skog);
+  color: var(--paa-merke);
+}
+
+.uketabell thead th .ukedag {
+  display: block;
+  font-size: 15px;
+}
+
+.uketabell thead th .dnum {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.radnavn {
+  background: var(--pap);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink2);
+  padding: 10px !important;
+  width: 120px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.uketabell td.idag-col {
+  background: var(--hover);
+}
+
+/* ---------- Værcelle ---------- */
+.vaer-celle {
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.vaer-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.vaer-temp {
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.vaer-meta {
+  font-size: 11px;
+  color: var(--ink2);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.vaer-tekst {
+  font-size: 11px;
+  color: var(--ink2);
+}
+
+/* ---------- Celler ---------- */
+.cellebtn {
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 7px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: inherit;
+  color: var(--ink);
+}
+
+.cellebtn:hover {
+  background: var(--hover);
+  box-shadow: inset 0 0 0 2px var(--gul-m);
+}
+
+.celle-dod {
+  padding: 10px;
+  text-align: center;
+  color: var(--linje-sterk);
+  font-weight: 800;
+}
+
+.oppf {
+  font-size: 14px;
+  line-height: 1.25;
+  display: block;
+}
+
+.oppf .tid,
+.evt .tid {
+  color: var(--skog);
+  font-weight: 800;
+  font-size: 13px;
+  margin-right: 3px;
+}
+
+.celle-tom {
+  color: var(--linje-sterk);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.cellebtn:hover .celle-tom {
+  color: var(--skog-lys);
+}
+
+.evt {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+  background: var(--lilla-bg);
+  border-left: 3px solid var(--lilla);
+  border-radius: 4px;
+  padding: 3px 6px;
+  margin: 2px 0;
+  cursor: pointer;
+}
+
+.evt:hover {
+  filter: brightness(0.97);
+}
+
+.evt .kal-tag,
+.evt .spond-tag,
+.evt .naa-tag,
+.evt .imorgen-tag {
+  font-size: 9px;
+  font-weight: 800;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 3px;
+  vertical-align: middle;
+}
+
+.evt .kal-tag {
+  background: var(--bla-bg);
+  color: var(--bla-tekst);
+}
+
+.evt .spond-tag {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.evt .naa-tag {
+  background: var(--skog);
+  color: var(--paa-merke);
+}
+
+.evt .imorgen-tag {
+  background: var(--gul-m);
+  color: var(--gul-tekst);
+}
+
+.bursdag-merke {
+  display: inline-block;
+  background: var(--gul);
+  color: var(--gul-tekst);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---------- Middagscelle ---------- */
+.middag-celle .lenke {
+  display: block;
+  padding: 8px 9px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--skog);
+  cursor: pointer;
+  text-align: left;
+  background: none;
+  border: none;
+  width: 100%;
+}
+
+.middag-celle .lenke:hover {
+  text-decoration: underline;
+}
+
+.mangler {
+  display: inline-block;
+  background: var(--rod-bg);
+  color: var(--rod);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  margin: 8px;
+}
+
+/* ---------- Celleredigering ---------- */
+.entry-rad {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.entry-rad .tid-inp {
+  width: 120px;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 9px;
+}
+
+.entry-rad .tekst-inp,
+.entry-rad .hvem-sel {
+  flex: 1;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 9px;
+}
+
+.entry-rad .x {
+  background: none;
+  border: none;
+  color: var(--ink2);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ---------- Søndagsplanlegging ---------- */
+.sondag-henting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.sh-rad {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sh-dag {
+  width: 38px;
+  font-weight: 800;
+  color: var(--ink2);
+}
+
+.sh-tid {
+  width: 110px;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.sh-hvem {
+  flex: 1;
+  border: 1px solid var(--linje);
+  border-radius: 8px;
+  padding: 8px;
+}

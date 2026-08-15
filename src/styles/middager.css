@@ -1,0 +1,326 @@
+/* ============================================================
+   Middagsside – ukesmenyer, dagkort, oppskriftsgalleri, modal
+   ============================================================ */
+
+.meny-galleri {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.menykort {
+  background: var(--flate);
+  border: 1px solid var(--linje);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menykort h4 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.menykort .note {
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.menykort ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.menykort ol li {
+  padding: 1px 0;
+}
+
+.menykort .ute {
+  background: var(--gul);
+  color: var(--gul-tekst);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 4px;
+}
+
+.menykort .frokost {
+  font-size: 13px;
+  background: var(--skog-bg);
+  border-radius: 10px;
+  padding: 8px;
+  color: var(--skog);
+  font-weight: 700;
+}
+
+/* ---------- Dag for dag ---------- */
+.middag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.dagkort {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dagkort.idag {
+  outline: 2px solid var(--skog);
+}
+
+.dagkort h3 {
+  font-size: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.dagkort .valgt {
+  background: var(--skog-bg);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.dagkort .valgt .em {
+  font-size: 34px;
+}
+
+.dagkort .valgt .nv {
+  font-weight: 800;
+  color: var(--skog);
+}
+
+.dagkort .sist-spist {
+  font-size: 12px;
+  color: var(--ink2);
+  text-align: center;
+}
+
+.dagkort .bytt {
+  background: none;
+  border: none;
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.forslag {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.forslag .f {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--flate);
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.forslag .f:hover {
+  border-color: var(--skog-lys);
+  background: var(--hover);
+}
+
+.forslag .f .em {
+  font-size: 22px;
+}
+
+/* ---------- Oppskriftsgalleri ---------- */
+.type-faner {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.opp-galleri {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.opp-kort {
+  background: var(--flate);
+  border: 1px solid var(--linje);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.opp-kort:hover {
+  border-color: var(--skog-lys);
+  box-shadow: var(--sk);
+}
+
+.opp-kort .em {
+  font-size: 40px;
+}
+
+.opp-kort .nv {
+  font-weight: 800;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.opp-kort .ti {
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.opp-kort .ti.ny {
+  color: var(--amber);
+  font-weight: 800;
+}
+
+.opp-kort .merkelapp.sunn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* ---------- Oppskriftsmodal ---------- */
+.porsjon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.porsjon button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--skog-lys);
+  background: var(--flate);
+  color: var(--skog);
+  font-size: 22px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.porsjon .ant {
+  font-weight: 800;
+  font-size: 18px;
+  min-width: 120px;
+  text-align: center;
+}
+
+.historikk-linje {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink2);
+  margin-bottom: 8px;
+}
+
+.ing-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ing-liste li {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linje);
+  font-size: 15px;
+  gap: 12px;
+}
+
+.ing-liste li .m {
+  font-weight: 800;
+  color: var(--skog);
+  white-space: nowrap;
+}
+
+.frem {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.frem li {
+  padding: 5px 0;
+  font-size: 15px;
+}
+
+.dagvelg {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--linje);
+  border-radius: 10px;
+}
+
+.evt-info p {
+  margin: 6px 0;
+  font-size: 15px;
+}
+
+.evt-info .lab {
+  font-weight: 800;
+  color: var(--ink2);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+/* ---------- Handleliste ---------- */
+.handle-gruppe {
+  margin-bottom: 18px;
+}
+
+.handle-gruppe h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink2);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.handle-gruppe .antall {
+  background: var(--skog-bg);
+  color: var(--skog);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.handle-fremdrift {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--linje);
+  overflow: hidden;
+  margin: 10px 0 18px;
+}
+
+.handle-fremdrift > div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--skog-lys), var(--skog));
+  transition: width 0.3s ease;
+}
