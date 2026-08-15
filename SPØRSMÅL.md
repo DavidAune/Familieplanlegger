@@ -40,6 +40,10 @@ til GitHub Pages. Den gjør ingenting før du slår på Pages i repoet:
 
 Adressen blir da `https://davidaune.github.io/Familieplanlegger/`.
 
+Merk: repoet har foreløpig ingen `main`-gren – alt ligger på grenen
+`claude/familieapp-refactor-csai4i`. Arbeidsflyten kjører på `main`, så den
+starter først når du fletter inn koden (eller sier fra, så gjør jeg det).
+
 **Spørsmål:** vil du at den skal ligge åpent på nett? Alternativt kan vi holde
 den privat og heller kjøre den lokalt. Merk at innholdet uansett ligger lokalt i
 nettleseren, så en offentlig adresse betyr ikke at planen deres er offentlig –
