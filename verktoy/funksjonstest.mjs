@@ -58,6 +58,9 @@ const kontekst = await nettleser.newContext({ locale: "nb-NO" });
 await kontekst.route(/api\.met\.no|api\.entur\.io|web3forms/, (r) =>
   r.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
 );
+
+// Kjør testene i lokal modus, så innloggingsskjermen ikke blokkerer
+await kontekst.addInitScript(() => localStorage.setItem("fp_kun_lokalt", "1"));
 const side = await kontekst.newPage();
 side.on("pageerror", (e) => feil.push("[sidefeil] " + e.message));
 
@@ -220,10 +223,21 @@ sjekk(
 
 /* ---------- 11. Mørk modus ---------- */
 await gaa("idag");
-await side.click(".topp-knapper button:nth-child(2)");
-await side.waitForTimeout(150);
-const tema = await side.getAttribute("html", "data-tema");
-sjekk("Tema: knappen bytter utseende", ["lys", "mork", "auto"].includes(tema), "tema=" + tema);
+const temaFor = await side.getAttribute("html", "data-tema");
+await side.click(".tema-knapp");
+await side.waitForTimeout(200);
+const temaEtter = await side.getAttribute("html", "data-tema");
+sjekk(
+  "Tema: knappen bytter utseende",
+  temaFor !== temaEtter && ["lys", "mork", "auto"].includes(temaEtter),
+  `${temaFor} → ${temaEtter}`,
+);
+
+// Valget skal overleve omlasting
+await side.reload({ waitUntil: "networkidle" });
+await side.waitForTimeout(300);
+const temaEtterLasting = await side.getAttribute("html", "data-tema");
+sjekk("Tema: valget huskes", temaEtterLasting === temaEtter, `${temaEtter} → ${temaEtterLasting}`);
 
 /* ---------- 12. Bursdag legges inn og vises ---------- */
 await gaa("familie");

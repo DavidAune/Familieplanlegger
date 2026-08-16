@@ -13,6 +13,25 @@ let data = standardData();
 const lyttere = new Set();
 let stillePeriode = false;
 
+/* Kalles etter hver lagring, slik at sky-synken kan sende endringen
+   videre. Settes av tjenester/sky.js. */
+let lagringslytter = null;
+let hopperOverSynk = false;
+
+export function settLagringslytter(fn) {
+  lagringslytter = fn;
+}
+
+/** Kjør noe uten at det utløser en ny opplasting til skyen. */
+export function utenSynk(fn) {
+  hopperOverSynk = true;
+  try {
+    fn();
+  } finally {
+    hopperOverSynk = false;
+  }
+}
+
 /** Leser inn fra localStorage og migrerer til gjeldende datamodell. */
 export function lastInn() {
   try {
@@ -36,6 +55,13 @@ export function lagre() {
   } catch (e) {
     console.warn("Lagring feilet", e);
     return false;
+  }
+  if (lagringslytter && !hopperOverSynk) {
+    try {
+      lagringslytter(data);
+    } catch (e) {
+      console.warn("Synk-lytter feilet", e);
+    }
   }
   return true;
 }

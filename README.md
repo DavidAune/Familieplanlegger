@@ -57,6 +57,7 @@ src/
     lager.js            all lagring (localStorage) + abonnement på endringer
     ruter.js            hash-ruting, laster én side av gangen
     familie.js          reglene: medlemmer, samvær, skole, kalenderoppslag
+    uker.js             planen per uke, og navigasjon mellom dem
     dato.js             ukelogikk (mandag = 0), ISO-uker, formatering
     dom.js              el(), esc(), $ og andre småhjelpere
     modal.js            felles dialogboks + bekreft()
@@ -83,9 +84,11 @@ src/
     buss.js             Entur
     ical.js             iCal/ICS-parsing og henting
     forslag.js          forslagsboksen (Web3Forms / e-post)
+    sky.js              deling mellom enheter (Supabase)
   sider/              én fil per side – lastes først når man går dit
   ui/                 gjenbrukbare visningsdeler (skall, moduler, lister, tema)
   styles/             stilark delt etter område
+supabase/             databaseskjema og oppsettveiledning for deling
 test/                 enhetstester
 verktoy/              test- og skjermbildeskript
 ```
@@ -116,6 +119,10 @@ nøkkel som før, så data fra den gamle appen leses inn og oppgraderes automati
 første gang. Oppgraderingen skjer i `src/data/migrering.js` og er dekket av
 tester (`npm test`).
 
+Selve planen ligger per uke, under `uker["2026-W33"]`. Sider leser og skriver
+gjennom `src/kjerne/uker.js` framfor å røre strukturen direkte, slik at
+ukevelgeren og I dag-siden kan se på hver sin uke samtidig.
+
 Sider leser data med `hentData()` og lagrer med `lagre()` eller `oppdater()`.
 `oppdater()` varsler også andre deler av appen, slik at f.eks. I dag-siden
 oppdaterer seg når du endrer noe et annet sted.
@@ -134,15 +141,32 @@ Appen kan også legges på hvilken som helst webserver – bare kopier innholdet
 
 ---
 
+## Deling mellom enheter
+
+Appen kan kjøres på to måter:
+
+- **Delt** – alle logger inn og ser den samme planen. Endringer dukker opp på
+  de andre enhetene med én gang. Krever et engangsoppsett i Supabase, se
+  [`supabase/OPPSETT.md`](./supabase/OPPSETT.md).
+- **Bare lokalt** – velg «Bruk bare på denne enheten» på innloggingsskjermen.
+  Da lagres alt i nettleseren, og ingenting deles.
+
+Valget kan endres når som helst under Innstillinger → Deling.
+
+---
+
 ## Personvern og data
 
-Alt ligger lokalt i nettleseren på den enheten du bruker. Ingenting sendes til
-noen server, bortsett fra:
+Uten deling ligger alt lokalt i nettleseren på den enheten du bruker.
+Ingenting sendes til noen server, bortsett fra:
 
 - **Værdata** hentes fra `api.met.no` (kun koordinater sendes)
 - **Bussavganger** hentes fra `api.entur.io` (kun holdeplass-ID)
 - **Kalender** hentes fra adressen du selv legger inn
 - **Forslag** sendes til e-post hvis du bruker forslagsboksen
+
+Med deling slått på ligger planen i tillegg i din egen Supabase-database, som
+bare innloggede familiemedlemmer har tilgang til.
 
 Ta en JSON-eksport innimellom (Innstillinger → Data) som sikkerhetskopi. Tømmer
 du nettleserdata, forsvinner planen.

@@ -60,6 +60,9 @@ await kontekst.route(/api\.met\.no|api\.entur\.io|web3forms/, (rute) =>
   rute.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
 );
 
+// Kjør testene i lokal modus, så innloggingsskjermen ikke blokkerer
+await kontekst.addInitScript(() => localStorage.setItem("fp_kun_lokalt", "1"));
+
 const side = await kontekst.newPage();
 const feil = [];
 

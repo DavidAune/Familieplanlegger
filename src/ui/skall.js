@@ -9,8 +9,9 @@ import { hjemmeIdagBadges } from "../kjerne/familie.js";
 import { abonner, hentData, oppdater } from "../kjerne/lager.js";
 import { apneSondagsplanlegging } from "../funksjoner/sondag.js";
 import { settTema, nesteTema, temaIkon } from "./tema.js";
+import { skyStatus, vedSkyendring } from "../tjenester/sky.js";
 
-let datoEl, klokkeEl, badgeEl, navEl, temaKnapp;
+let datoEl, klokkeEl, badgeEl, navEl, temaKnapp, synkEl;
 
 function tegnDato() {
   const naa = new Date();
@@ -46,6 +47,27 @@ function tegnFaner() {
   ).join("");
 }
 
+function tegnSynk() {
+  const s = skyStatus();
+  if (s.tilstand === "av") {
+    synkEl.classList.add("skjult");
+    return;
+  }
+  synkEl.classList.remove("skjult");
+  synkEl.className =
+    "synk-merke" + (s.tilstand === "feil" ? " feil" : s.tilstand === "kobler" ? " kobler" : "");
+  synkEl.innerHTML = "";
+  synkEl.append(el("span", { class: "synk-prikk" }));
+  synkEl.append(
+    el(
+      "span",
+      {},
+      s.tilstand === "paa" ? "Delt med familien" : s.tilstand === "kobler" ? "Kobler til …" : "Synk feilet",
+    ),
+  );
+  synkEl.title = s.melding || "";
+}
+
 export function byggSkall(header) {
   datoEl = el("span");
   klokkeEl = el("span", { class: "klokke" });
@@ -62,7 +84,7 @@ export function byggSkall(header) {
   ]);
 
   temaKnapp = el("button", {
-    class: "btn sek liten",
+    class: "btn sek liten tema-knapp",
     title: "Bytt mellom lyst og mørkt utseende",
     onclick: () => {
       const nytt = nesteTema(hentData().innst.tema);
@@ -72,7 +94,10 @@ export function byggSkall(header) {
     },
   });
 
+  synkEl = el("div", { class: "synk-merke skjult", title: "" });
+
   const knapper = el("div", { class: "topp-knapper" }, [
+    synkEl,
     el(
       "button",
       { class: "btn amber pille", onclick: () => apneSondagsplanlegging() },
@@ -85,6 +110,8 @@ export function byggSkall(header) {
   header.append(el("div", { class: "toprad" }, [merke, knapper]), navEl);
 
   temaKnapp.textContent = temaIkon(hentData().innst.tema);
+  tegnSynk();
+  vedSkyendring(tegnSynk);
   tegnDato();
   tegnKlokke();
   tegnBadges();

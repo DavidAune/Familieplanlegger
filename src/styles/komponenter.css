@@ -436,3 +436,92 @@
 .modul.drar * {
   pointer-events: none;
 }
+
+/* ---------- Innloggingsskjerm ---------- */
+.logginn {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: linear-gradient(160deg, var(--hero-fra), var(--hero-til));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: auto;
+}
+
+.logginn-boks {
+  background: var(--pap2);
+  border-radius: 20px;
+  box-shadow: var(--sk2);
+  padding: 28px 26px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.logginn-logo {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.logginn-boks h1 {
+  font-size: 24px;
+  margin: 8px 0 4px;
+}
+
+.logginn-under {
+  color: var(--ink2);
+  font-size: 14px;
+  margin: 0 0 18px;
+}
+
+.logginn-skjema {
+  text-align: left;
+}
+
+.logginn-skjema .btn {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.logginn-lokal {
+  background: none;
+  border: none;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+/* ---------- Synkmerke i topplinjen ---------- */
+.synk-merke {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--skog-bg);
+  color: var(--skog);
+}
+
+.synk-merke.feil {
+  background: var(--rod-bg);
+  color: var(--rod);
+}
+
+.synk-merke.kobler {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.synk-prikk {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}

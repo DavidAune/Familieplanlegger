@@ -27,6 +27,9 @@ import { fasteRader } from "../funksjoner/faste.js";
 import { INGEN_MIDDAG } from "../funksjoner/middag.js";
 import { settTema, settStorskjerm } from "../ui/tema.js";
 import { gaaTil } from "../kjerne/ruter.js";
+import { skyErKonfigurert } from "../sky-config.js";
+import { skyStatus, vedSkyendring, innloggetBruker, loggUt } from "../tjenester/sky.js";
+import { harValgtKunLokalt, settKunLokalt } from "../ui/innlogging.js";
 
 function kort(tittel, barn, bred = false) {
   return el("div", { class: "kort innst-kort" + (bred ? " bred" : "") }, [
@@ -1105,6 +1108,78 @@ export function tegn(rot) {
       ),
     ]),
   );
+
+  /* ========== Deling ========== */
+  if (skyErKonfigurert()) {
+    const synkStatus = el("div", { class: "status-linje" }, "Sjekker …");
+    const brukerLinje = el("div", { class: "hjelp" });
+    const knapper = el("div", { class: "rad" });
+
+    async function tegnSynk() {
+      const s = skyStatus();
+      const bruker = await innloggetBruker().catch(() => null);
+      const lokalt = harValgtKunLokalt();
+
+      synkStatus.className =
+        "status-linje" +
+        (s.tilstand === "paa" ? " status-ok" : s.tilstand === "feil" ? " status-feil" : "");
+      synkStatus.textContent = lokalt
+        ? "Appen brukes bare på denne enheten. Ingenting deles."
+        : s.melding || "Ikke pålogget";
+
+      brukerLinje.textContent = bruker ? "Innlogget som " + bruker.email : "";
+
+      knapper.innerHTML = "";
+      if (bruker) {
+        knapper.append(
+          el(
+            "button",
+            {
+              class: "btn sek liten",
+              onclick: async () => {
+                await loggUt();
+                settKunLokalt(true);
+                toast("Logget ut");
+                location.reload();
+              },
+            },
+            "Logg ut",
+          ),
+        );
+      } else {
+        knapper.append(
+          el(
+            "button",
+            {
+              class: "btn liten",
+              onclick: () => {
+                settKunLokalt(false);
+                location.reload();
+              },
+            },
+            "Logg inn og del med familien",
+          ),
+        );
+      }
+    }
+
+    rutenett.append(
+      kort("☁️ Deling med familien", [
+        synkStatus,
+        brukerLinje,
+        knapper,
+        el(
+          "div",
+          { class: "hjelp" },
+          "Når dere er innlogget, ser alle den samme planen. Endringer dukker opp på de andre enhetene med én gang. Redigerer to personer samme rute i samme sekund, er det den siste som blir stående.",
+        ),
+      ]),
+    );
+
+    tegnSynk();
+    const avsluttSynk = vedSkyendring(tegnSynk);
+    rot.addEventListener("fjernet", avsluttSynk);
+  }
 
   /* ========== Om ========== */
   rutenett.append(

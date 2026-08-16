@@ -18,6 +18,8 @@ const b = await chromium.launch({ executablePath: process.env.CHROMIUM_STI || "/
 async function knips(navn, sti, opts) {
   const ctx = await b.newContext({ locale: "nb-NO", ...opts });
   await ctx.route(/api\.met\.no|api\.entur\.io/, r => r.fulfill({status:200,contentType:"application/json",body:"{}"}));
+  await ctx.route(/supabase\.co/, r => r.abort());
+  if (!opts?.innlogging) await ctx.addInitScript(() => localStorage.setItem("fp_kun_lokalt", "1"));
   const p = await ctx.newPage();
   await p.goto(`http://localhost:4323/index.html#/${sti}`, { waitUntil: "networkidle" });
   if (opts?.morkt) await p.evaluate(() => document.documentElement.setAttribute("data-tema","mork"));
@@ -35,6 +37,7 @@ for (const s of ["idag","ukeplan","middager","handleliste","oppgaver","rydding",
 }
 await knips("idag-morkt", "idag", { ...desktop, morkt: true });
 await knips("ukeplan-morkt", "ukeplan", { ...desktop, morkt: true });
+await knips("innlogging", "idag", { ...desktop, innlogging: true });
 await knips("idag-mobil", "idag", mobil);
 await knips("ukeplan-mobil", "ukeplan", mobil);
 
