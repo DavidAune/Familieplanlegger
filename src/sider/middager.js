@@ -9,6 +9,8 @@ import { visModal, bekreft } from "../kjerne/modal.js";
 import { hentData, oppdater, abonner } from "../kjerne/lager.js";
 import { UKEDAGER, UKEDAG_KORT, idag } from "../kjerne/dato.js";
 import { gaaTil } from "../kjerne/ruter.js";
+import { aktivUke, denneUka } from "../kjerne/uker.js";
+import { lagUkevelger } from "../ui/ukevelger.js";
 import { alleOppskrifter, TYPE_NAVN } from "../data/oppskrifter.js";
 import { MENYER } from "../data/menyer.js";
 import {
@@ -25,6 +27,13 @@ import { finnOppskrift } from "../data/oppskrifter.js";
 export function tegn(rot) {
   let kunSunne = false;
   let typeFilter = "alle";
+  let nokkel = aktivUke();
+
+  const ukevelger = lagUkevelger((nyNokkel) => {
+    nokkel = nyNokkel;
+    tegnDager();
+    tegnGalleri();
+  });
 
   /* ---------- Topplinje ---------- */
   const sunnBoks = el("input", { type: "checkbox" });
@@ -50,7 +59,7 @@ export function tegn(rot) {
         {
           class: "btn amber",
           onclick: () => {
-            const n = byggFraUka();
+            const n = byggFraUka({ nokkel });
             toast(n ? `La til ${n} varer fra ukas middager 🛒` : "Ingen middager valgt ennå");
             if (n) gaaTil("handleliste");
           },
@@ -74,7 +83,7 @@ export function tegn(rot) {
 
     const knapp = el("button", { class: "btn sek liten" }, "Bruk denne uka");
     knapp.addEventListener("click", () => {
-      brukMeny(m);
+      brukMeny(m, nokkel);
       tegnDager();
       toast(`Ukesmeny «${m.navn}» lagt inn ✓ (utemiddag ${UKEDAG_KORT[m.utedag]})`);
     });
@@ -100,9 +109,10 @@ export function tegn(rot) {
 
   function tegnDager() {
     dagGrid.innerHTML = "";
-    const iDag = idag();
+    // «i dag» markeres bare når vi ser på inneværende uke
+    const iDag = nokkel === denneUka() ? idag() : -1;
     for (let i = 0; i < 7; i++) {
-      const valgt = middagForDag(i);
+      const valgt = middagForDag(i, nokkel);
       const o = valgt ? finnOppskrift(valgt) : null;
       const kort = el("div", { class: "kort dagkort" + (i === iDag ? " idag" : "") });
 
@@ -121,14 +131,14 @@ export function tegn(rot) {
           el("div", { class: "em" }, o ? o.em : "🍴"),
           el("div", { class: "nv" }, o ? o.navn : valgt),
         ]);
-        valgtBoks.addEventListener("click", () => o && apneOppskrift(valgt, i));
+        valgtBoks.addEventListener("click", () => o && apneOppskrift(valgt, i, nokkel));
         valgtBoks.style.cursor = o ? "pointer" : "default";
         kort.append(valgtBoks);
         if (siden !== null && siden > 0)
           kort.append(el("div", { class: "sist-spist" }, `Sist spist for ${siden} dager siden`));
         const bytt = el("button", { class: "bytt" }, "Bytt middag");
         bytt.addEventListener("click", () => {
-          fjernMiddag(i);
+          fjernMiddag(i, nokkel);
           tegnDager();
         });
         kort.append(bytt);
@@ -137,12 +147,12 @@ export function tegn(rot) {
           el("div", { style: { fontSize: "13px", color: "var(--ink2)", fontWeight: "700" } }, "Forslag:"),
         );
         const forslag = el("div", { class: "forslag" });
-        forslagForDag(i, 3, { kunSunne }).forEach((f) => {
+        forslagForDag(i, 3, { kunSunne, nokkel }).forEach((f) => {
           const knapp = el("button", { class: "f" }, [
             el("span", { class: "em" }, f.em),
             document.createTextNode(f.navn),
           ]);
-          knapp.addEventListener("click", () => apneOppskrift(f.id, i));
+          knapp.addEventListener("click", () => apneOppskrift(f.id, i, nokkel));
           forslag.append(knapp);
         });
         kort.append(forslag);
@@ -189,7 +199,7 @@ export function tegn(rot) {
             ? el("div", { class: "ti ny" }, "aldri prøvd")
             : el("div", { class: "ti" }, `sist: ${siden} d`),
         ]);
-        kort.addEventListener("click", () => apneOppskrift(o.id, null));
+        kort.addEventListener("click", () => apneOppskrift(o.id, null, nokkel));
         galleri.append(kort);
       });
 
@@ -332,7 +342,7 @@ export function tegn(rot) {
     });
   }
 
-  rot.append(topp, menySeksjon, dagGrid, bibliotek, egneSeksjon);
+  rot.append(topp, ukevelger.element, menySeksjon, dagGrid, bibliotek, egneSeksjon);
 
   tegnDager();
   tegnTypeFaner();

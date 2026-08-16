@@ -25,6 +25,17 @@ export function isoUke(d) {
   return Math.ceil(((dt - start) / 86400000 + 1) / 7);
 }
 
+/**
+ * ISO-ukeår. Kan avvike fra kalenderåret rundt nyttår:
+ * 1. januar 2027 hører til uke 53 i 2026.
+ */
+export function isoUkeAar(d) {
+  const dt = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dag = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dag);
+  return dt.getUTCFullYear();
+}
+
 export function erOddetallsuke(d) {
   return isoUke(d) % 2 === 1;
 }

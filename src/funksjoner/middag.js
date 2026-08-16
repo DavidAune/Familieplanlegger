@@ -4,7 +4,8 @@
 
 import { hentData, lagre } from "../kjerne/lager.js";
 import { finnOppskrift, alleOppskrifter } from "../data/oppskrifter.js";
-import { ukensDatoer, ymd, dagerMellom, fraYmd } from "../kjerne/dato.js";
+import { ymd, dagerMellom, fraYmd } from "../kjerne/dato.js";
+import { aktivUke, hentUke, sikreUke, nokkelensDatoer, celle } from "../kjerne/uker.js";
 
 /**
  * Markerer at dagen bevisst er tømt. Uten dette ville
@@ -13,19 +14,18 @@ import { ukensDatoer, ymd, dagerMellom, fraYmd } from "../kjerne/dato.js";
 export const INGEN_MIDDAG = "-";
 
 /** Rett-id for en ukedag (valgt middag, ellers standard for ukedagen). */
-export function middagForDag(dag) {
-  const d = hentData();
-  const valgt = d.middager[dag];
+export function middagForDag(dag, nokkel = aktivUke()) {
+  const valgt = hentUke(nokkel).middager[dag];
   if (valgt === INGEN_MIDDAG) return "";
-  return valgt || d.innst.standardMiddag[dag] || "";
+  return valgt || hentData().innst.standardMiddag[dag] || "";
 }
 
 /** Setter middag for en ukedag og fører den inn i historikken. */
-export function settMiddag(dag, rettId) {
+export function settMiddag(dag, rettId, nokkel = aktivUke()) {
   const d = hentData();
-  d.middager[dag] = rettId;
+  sikreUke(nokkel).middager[dag] = rettId;
   if (rettId) {
-    const dato = ymd(ukensDatoer()[dag]);
+    const dato = ymd(nokkelensDatoer(nokkel)[dag]);
     d.middagshistorikk = (d.middagshistorikk || []).filter((h) => h.dato !== dato);
     d.middagshistorikk.push({ dato, rett: rettId });
     // Behold to års historikk – nok til statistikk, lite nok til localStorage.
@@ -34,10 +34,10 @@ export function settMiddag(dag, rettId) {
   lagre();
 }
 
-export function fjernMiddag(dag) {
+export function fjernMiddag(dag, nokkel = aktivUke()) {
   const d = hentData();
-  const dato = ymd(ukensDatoer()[dag]);
-  d.middager[dag] = INGEN_MIDDAG;
+  const dato = ymd(nokkelensDatoer(nokkel)[dag]);
+  sikreUke(nokkel).middager[dag] = INGEN_MIDDAG;
   d.middagshistorikk = (d.middagshistorikk || []).filter((h) => h.dato !== dato);
   lagre();
 }
@@ -67,9 +67,8 @@ export function antallGanger(rettId) {
  * og som det er lenge siden sist – med litt tilfeldighet, så det
  * ikke blir helt forutsigbart.
  */
-export function forslagForDag(dag, antall = 3, { kunSunne = false } = {}) {
-  const d = hentData();
-  const brukteIUka = new Set(d.middager.filter(Boolean));
+export function forslagForDag(dag, antall = 3, { kunSunne = false, nokkel = aktivUke() } = {}) {
+  const brukteIUka = new Set(hentUke(nokkel).middager.filter(Boolean));
   const kandidater = alleOppskrifter()
     .filter((o) => !kunSunne || o.sunn)
     .filter((o) => !brukteIUka.has(o.id));
@@ -88,10 +87,11 @@ export function forslagForDag(dag, antall = 3, { kunSunne = false } = {}) {
 }
 
 /** Tar i bruk en ferdig ukesmeny. */
-export function brukMeny(meny) {
+export function brukMeny(meny, nokkel = aktivUke()) {
   const d = hentData();
-  d.middager = [...meny.dager];
-  const datoer = ukensDatoer();
+  const uke = sikreUke(nokkel);
+  uke.middager = [...meny.dager];
+  const datoer = nokkelensDatoer(nokkel);
   d.middagshistorikk = (d.middagshistorikk || []).filter(
     (h) => !datoer.some((dt) => ymd(dt) === h.dato),
   );
@@ -99,7 +99,7 @@ export function brukMeny(meny) {
     if (rett) d.middagshistorikk.push({ dato: ymd(datoer[i]), rett });
   });
   if (Number.isInteger(meny.utedag)) {
-    const arr = d.uke.uteaktiviteter[meny.utedag] || (d.uke.uteaktiviteter[meny.utedag] = []);
+    const arr = celle("uteaktiviteter", meny.utedag, nokkel);
     if (!arr.some((e) => (e.tekst || "").toLowerCase().includes("utemiddag")))
       arr.push({ tid: "", tekst: "🔥 Utemiddag ute" });
   }
@@ -107,9 +107,9 @@ export function brukMeny(meny) {
 }
 
 /** Ukas middager som liste med oppskriftsobjekt (eller null). */
-export function ukasMiddager() {
+export function ukasMiddager(nokkel = aktivUke()) {
   return Array.from({ length: 7 }, (_, i) => {
-    const id = middagForDag(i);
+    const id = middagForDag(i, nokkel);
     return { dag: i, id, oppskrift: finnOppskrift(id) };
   });
 }

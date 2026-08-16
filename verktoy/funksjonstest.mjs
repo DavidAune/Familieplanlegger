@@ -117,6 +117,47 @@ if (harValgt) {
   sjekk("Middager: standardmiddag kan byttes bort", true, "ingen standardmiddag satt");
 }
 
+/* ---------- 4c. Ukevelger: neste uke er tom, og man kommer tilbake ---------- */
+await gaa("ukeplan");
+const uke0 = await side.innerText(".ukevelger-tittel");
+await side.click('.ukevelger-pil[aria-label="Neste uke"]');
+await side.waitForTimeout(250);
+const uke1 = await side.innerText(".ukevelger-tittel");
+sjekk("Ukeplan: pilen blar til neste uke", uke0 !== uke1, `${uke0} → ${uke1}`);
+
+const nesteUkeCelle = await side.innerText('.cellebtn[data-rad="david"][data-dag="0"]');
+sjekk(
+  "Ukeplan: neste uke starter tom",
+  !nesteUkeCelle.includes("Hjemmekontor"),
+  nesteUkeCelle,
+);
+
+// Legg inn noe i neste uke, og sjekk at det holder seg der
+await side.click('.cellebtn[data-rad="maria"][data-dag="2"]');
+await side.waitForSelector(".modal .chip");
+await side.click(".modal .chip:has-text('Trening')");
+await side.click(".modal-knapper .btn");
+await side.waitForTimeout(200);
+
+await side.click(".ukevelger .btn:has-text('Denne uka')");
+await side.waitForTimeout(250);
+const tilbake = await side.innerText(".ukevelger-tittel");
+sjekk("Ukeplan: «Denne uka» går tilbake", tilbake === uke0, `${uke1} → ${tilbake}`);
+
+const denneUkaCelle = await side.innerText('.cellebtn[data-rad="maria"][data-dag="2"]');
+sjekk(
+  "Ukeplan: uker holdes fra hverandre",
+  !denneUkaCelle.includes("Trening"),
+  denneUkaCelle,
+);
+
+await side.click('.ukevelger-pil[aria-label="Neste uke"]');
+await side.waitForTimeout(250);
+const nesteIgjen = await side.innerText('.cellebtn[data-rad="maria"][data-dag="2"]');
+sjekk("Ukeplan: neste uke husker det som ble lagt inn", nesteIgjen.includes("Trening"), nesteIgjen);
+await side.click(".ukevelger .btn:has-text('Denne uka')");
+await side.waitForTimeout(200);
+
 /* ---------- 5. Handleliste bygges fra ukas middager ---------- */
 await gaa("handleliste");
 await side.click(".btn:has-text('Hent fra ukas middager')");
@@ -200,12 +241,20 @@ const eksport = await side.evaluate(() => {
   const raa = localStorage.getItem("familieplanlegger_v1");
   try {
     const d = JSON.parse(raa);
-    return { ok: true, medlemmer: d.medlemmer.length, harUke: !!d.uke };
+    return {
+      ok: true,
+      medlemmer: d.medlemmer.length,
+      harUker: !!d.uker && Object.keys(d.uker).length > 0,
+    };
   } catch {
     return { ok: false };
   }
 });
-sjekk("Data: lagret JSON er gyldig", eksport.ok && eksport.harUke && eksport.medlemmer >= 5, JSON.stringify(eksport));
+sjekk(
+  "Data: lagret JSON er gyldig",
+  eksport.ok && eksport.harUker && eksport.medlemmer >= 5,
+  JSON.stringify(eksport),
+);
 
 await nettleser.close();
 tjener.close();

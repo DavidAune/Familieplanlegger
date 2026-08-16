@@ -57,24 +57,24 @@ function pentTall(n) {
  * sammen på tvers av dager, så «Kjøttdeig» blir én linje.
  * Manuelt lagte varer (uten kilde) beholdes.
  */
-export function byggFraUka({ porsjoner = null } = {}) {
+export function byggFraUka({ porsjoner = null, nokkel = undefined } = {}) {
   const d = hentData();
   d.handle = d.handle.filter((h) => !h.kilde);
 
   const samlet = new Map(); // navn|enhet -> {navn, mengde, enhet, dager:Set}
 
-  ukasMiddager().forEach(({ dag, oppskrift }) => {
+  ukasMiddager(nokkel).forEach(({ dag, oppskrift }) => {
     if (!oppskrift) return;
     const porsj = porsjoner || oppskrift.base;
     oppskrift.ing.forEach(([navn, mengde, enhet]) => {
-      const nokkel = navn.toLowerCase() + "|" + enhet;
+      const varenokkel = navn.toLowerCase() + "|" + enhet;
       const skalert = skaler(mengde, oppskrift.base, porsj);
-      if (!samlet.has(nokkel)) {
-        samlet.set(nokkel, { navn, mengde: skalert, enhet, dager: new Set() });
+      if (!samlet.has(varenokkel)) {
+        samlet.set(varenokkel, { navn, mengde: skalert, enhet, dager: new Set() });
       } else {
-        samlet.get(nokkel).mengde += skalert;
+        samlet.get(varenokkel).mengde += skalert;
       }
-      samlet.get(nokkel).dager.add(UKEDAG_KORT[dag]);
+      samlet.get(varenokkel).dager.add(UKEDAG_KORT[dag]);
     });
   });
 

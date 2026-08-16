@@ -18,6 +18,7 @@ import { UKEDAGER, UKEDAG_KORT, ymd, fraYmd, kortDato } from "../kjerne/dato.js"
 import { medlemmer } from "../kjerne/familie.js";
 import { alleOppskrifter } from "../data/oppskrifter.js";
 import { SKOLERUTER } from "../data/skolerute.js";
+import { BUTIKKER } from "../data/handlekategorier.js";
 import { KEY_BILDE, KEY_PDF } from "../data/standard.js";
 import { hentKalender, parseICS, lagreEvents } from "../tjenester/ical.js";
 import { sendForslag } from "../tjenester/forslag.js";
@@ -603,6 +604,82 @@ export function tegn(rot) {
     ),
   );
 
+  /* ========== Barnehagens fridager ========== */
+  const bhgListe = el("div");
+  const bhgDato = el("input", { type: "date" });
+  const bhgAarsak = el("input", {
+    type: "text",
+    class: "fa",
+    placeholder: "Årsak (f.eks. Planleggingsdag)",
+  });
+
+  function tegnBhg() {
+    const data = hentData();
+    bhgListe.innerHTML = "";
+    const sortert = [...data.skole.barnehageFridager].sort((a, b) => a.dato.localeCompare(b.dato));
+    if (!sortert.length) {
+      bhgListe.append(el("div", { class: "hjelp" }, "Ingen fridager registrert."));
+      return;
+    }
+    sortert.forEach((f) => {
+      const slett = el("button", { class: "x", "aria-label": "Slett" }, "✕");
+      slett.addEventListener("click", () => {
+        oppdater((data2) => {
+          data2.skole.barnehageFridager = data2.skole.barnehageFridager.filter(
+            (x) => !(x.dato === f.dato && x.aarsak === f.aarsak),
+          );
+        }, "skole");
+        tegnBhg();
+      });
+      const dato = fraYmd(f.dato);
+      bhgListe.append(
+        el("div", { class: "fri-rad" }, [
+          el("span", { class: "fa", style: { fontWeight: "700" } }, dato ? kortDato(dato) : f.dato),
+          el("span", { class: "fa" }, f.aarsak || "Fri"),
+          slett,
+        ]),
+      );
+    });
+  }
+
+  rutenett.append(
+    kort("🧸 Barnehagens fridager", [
+      el(
+        "p",
+        { class: "hjelp", style: { marginTop: "0" } },
+        "Gjelder medlemmer merket som barnehagebarn under Familie. Hverdager uten fridag vises som «Barnehage».",
+      ),
+      bhgListe,
+      el("div", { class: "fri-rad" }, [
+        bhgDato,
+        bhgAarsak,
+        el(
+          "button",
+          {
+            class: "btn liten",
+            onclick: () => {
+              if (!bhgDato.value) {
+                toast("Velg en dato");
+                return;
+              }
+              oppdater((data) => {
+                if (!data.skole.barnehageFridager.some((f) => f.dato === bhgDato.value))
+                  data.skole.barnehageFridager.push({
+                    dato: bhgDato.value,
+                    aarsak: bhgAarsak.value.trim() || "Fri",
+                  });
+              }, "skole");
+              bhgDato.value = "";
+              bhgAarsak.value = "";
+              tegnBhg();
+            },
+          },
+          "＋ Legg til fridag",
+        ),
+      ]),
+    ]),
+  );
+
   /* ========== Faste aktiviteter ========== */
   const fasteListe = el("div");
 
@@ -802,6 +879,72 @@ export function tegn(rot) {
     ]),
   );
 
+  /* ========== Handling ========== */
+  const butikkVelger = el("select");
+  butikkVelger.innerHTML = Object.entries(BUTIKKER)
+    .map(
+      ([id, b]) =>
+        `<option value="${id}" ${d.innst.butikk === id ? "selected" : ""}>${esc(b.navn)}</option>`,
+    )
+    .join("");
+  butikkVelger.addEventListener("change", () =>
+    oppdater((data) => (data.innst.butikk = butikkVelger.value), "handle"),
+  );
+
+  rutenett.append(
+    kort("🛒 Handling", [
+      felt(
+        "Butikk",
+        butikkVelger,
+        "Bestemmer rekkefølgen varene sorteres i på handlelista.",
+      ),
+    ]),
+  );
+
+  /* ========== Levering og henting ========== */
+  const transportFelt = el("div");
+  [
+    ["levering", "Levering"],
+    ["henting", "Henting"],
+  ].forEach(([type, navn]) => {
+    const tid = el("input", {
+      type: "time",
+      value: d.innst.standardTransport?.[type]?.tid || "",
+    });
+    const hvem = el("select");
+    hvem.innerHTML =
+      `<option value="">– ingen –</option>` +
+      (d.innst.hentingValg || [])
+        .map(
+          (o) =>
+            `<option ${o === d.innst.standardTransport?.[type]?.hvem ? "selected" : ""}>${esc(o)}</option>`,
+        )
+        .join("");
+    const lagreTransport = () =>
+      oppdater((data) => {
+        data.innst.standardTransport[type] = { tid: tid.value, hvem: hvem.value };
+      }, "transport-innst");
+    tid.addEventListener("change", lagreTransport);
+    hvem.addEventListener("change", lagreTransport);
+    transportFelt.append(
+      el("div", { class: "felt" }, [
+        el("label", {}, navn),
+        el("div", { class: "rad" }, [tid, hvem]),
+      ]),
+    );
+  });
+
+  rutenett.append(
+    kort("🚗 Vanlig levering & henting", [
+      transportFelt,
+      el(
+        "div",
+        { class: "hjelp" },
+        "Fylles automatisk inn mandag–fredag i nye uker. Endringer i en enkelt uke gjøres i ukeplanen.",
+      ),
+    ]),
+  );
+
   /* ========== Rydding ========== */
   const ryddeBelonning = el("input", { type: "number", min: "0", value: d.innst.ryddeBelonning ?? 25 });
   ryddeBelonning.addEventListener("change", () =>
@@ -811,13 +954,43 @@ export function tegn(rot) {
     ),
   );
 
+  const fristDag = el("select");
+  fristDag.innerHTML = UKEDAGER.map(
+    (dag, i) =>
+      `<option value="${i}" ${(d.innst.ryddeFrist?.ukedag ?? 1) === i ? "selected" : ""}>${dag}</option>`,
+  ).join("");
+
+  const fristUkeType = el("select");
+  fristUkeType.innerHTML = [
+    ["oddetall", "Oddetallsuker"],
+    ["partall", "Partallsuker"],
+    ["hver", "Hver uke"],
+  ]
+    .map(
+      ([verdi, tekst]) =>
+        `<option value="${verdi}" ${(d.innst.ryddeFrist?.ukeType || "oddetall") === verdi ? "selected" : ""}>${tekst}</option>`,
+    )
+    .join("");
+
+  const lagreFrist = () =>
+    oppdater((data) => {
+      data.innst.ryddeFrist = {
+        ukedag: +fristDag.value,
+        ukeType: fristUkeType.value,
+      };
+    }, "rydding");
+  fristDag.addEventListener("change", lagreFrist);
+  fristUkeType.addEventListener("change", lagreFrist);
+
   rutenett.append(
     kort("🧹 Rydding", [
       felt("Belønning per gang (kr)", ryddeBelonning),
+      felt("Frist på", fristDag),
+      felt("Gjelder", fristUkeType),
       el(
         "div",
         { class: "hjelp" },
-        "Frist er tirsdag i oddetallsuker. Belønning gis én gang per uke, hvis rommet markeres ryddet mandag eller tirsdag.",
+        "Belønning gis én gang per uke, når rommet markeres ryddet senest på fristdagen.",
       ),
     ]),
   );
@@ -956,6 +1129,7 @@ export function tegn(rot) {
   );
 
   tegnFri();
+  tegnBhg();
   tegnFaste();
   oppdaterKalStatus();
   oppdaterFilStatus();

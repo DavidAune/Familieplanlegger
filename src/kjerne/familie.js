@@ -32,13 +32,38 @@ export function medlemNavn(id) {
  * Samværsregel: annenhver uke, med bytte på valgt ukedag.
  * Partallsuke: hjemme fra byttedagen og uka ut.
  * Oddetallsuke: hjemme fram til byttedagen.
+ * Enkeltdager kan overstyres i `samvaer.unntak`.
  */
 export function erHjemme(m, dato) {
   if (!m?.samvaer?.aktiv) return true;
-  const byttedag = Number.isInteger(m.samvaer.byttedag) ? m.samvaer.byttedag : 2;
+  const unntak = m.samvaer.unntak?.[ymd(dato)];
+  if (unntak !== undefined) return !!unntak;
+  return folgerRegel(m, dato);
+}
+
+/** Hva samværsregelen sier, uten å ta hensyn til unntak. */
+export function folgerRegel(m, dato) {
+  const byttedag = Number.isInteger(m?.samvaer?.byttedag) ? m.samvaer.byttedag : 2;
   const partall = isoUke(dato) % 2 === 0;
   const d = ukedagIndeks(dato);
   return partall ? d >= byttedag : d < byttedag;
+}
+
+/** Er dagen overstyrt manuelt? */
+export function erUnntak(m, dato) {
+  return m?.samvaer?.unntak?.[ymd(dato)] !== undefined;
+}
+
+/**
+ * Slår samværet for én dag av eller på. Settes dagen tilbake til
+ * det regelen sier, fjernes unntaket helt.
+ */
+export function settSamvaerForDag(m, dato, hjemme) {
+  if (!m.samvaer) m.samvaer = { aktiv: true, byttedag: 2, unntak: {} };
+  if (!m.samvaer.unntak) m.samvaer.unntak = {};
+  const key = ymd(dato);
+  if (folgerRegel(m, dato) === hjemme) delete m.samvaer.unntak[key];
+  else m.samvaer.unntak[key] = hjemme;
 }
 
 /** Hjemme/borte for alle sju dagene i uka. */
@@ -63,6 +88,26 @@ export function skoleStatus(dato) {
   const fri = (hentData().skole.fridager || []).find((f) => f.dato === ymd(dato));
   if (fri) return { fri: true, tekst: "Fri" + (fri.aarsak ? " – " + fri.aarsak : "") };
   return { fri: false, tekst: "Skole" };
+}
+
+/** Barnehagestatus for en dato: null i helg, ellers {fri, tekst}. */
+export function barnehageStatus(dato) {
+  const wd = dato.getDay();
+  if (wd === 0 || wd === 6) return null;
+  const fri = (hentData().skole.barnehageFridager || []).find((f) => f.dato === ymd(dato));
+  if (fri) return { fri: true, tekst: "Fri" + (fri.aarsak ? " – " + fri.aarsak : "") };
+  return { fri: false, tekst: "Barnehage" };
+}
+
+/**
+ * Statusmerket et medlem skal ha en gitt dag – skole, barnehage
+ * eller ingenting.
+ */
+export function dagStatus(m, dato) {
+  if (!hentData().skole.visSkole) return null;
+  if (m.skoleelev) return skoleStatus(dato);
+  if (m.barnehagebarn) return barnehageStatus(dato);
+  return null;
 }
 
 /** Kalenderaktiviteter for en gitt dato, sortert på starttidspunkt. */
@@ -144,10 +189,7 @@ export function forslagForRad(radKey) {
   return medlem(radKey)?.forslag || [];
 }
 
-/** Sikrer at en ukerad finnes og returnerer arrayet for dagen. */
-export function celle(radKey, dag) {
-  const u = hentData().uke;
-  if (!Array.isArray(u[radKey])) u[radKey] = Array.from({ length: 7 }, () => []);
-  if (!Array.isArray(u[radKey][dag])) u[radKey][dag] = [];
-  return u[radKey][dag];
+/** Barn som er store nok til å ha egne oppgave- og ryddesider. */
+export function barnMedOppgaver() {
+  return barn().filter((m) => m.harOppgaver !== false);
 }

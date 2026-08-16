@@ -7,10 +7,15 @@ import { toast } from "../kjerne/toast.js";
 import { bekreft, visModal } from "../kjerne/modal.js";
 import { hentData, lagre, oppdater, abonner } from "../kjerne/lager.js";
 import { medlemmer, kommendeBursdager } from "../kjerne/familie.js";
-import { tomUke } from "../data/standard.js";
+import { fjernMedlemFraUker } from "../kjerne/uker.js";
 import { fraYmd, kortDato } from "../kjerne/dato.js";
 import { toppRetter } from "../funksjoner/middag.js";
 import { sumFor } from "../funksjoner/oppgaver.js";
+
+/** Hvor mange enkeltdager som avviker fra samværsturnusen. */
+function antallUnntak(m) {
+  return Object.keys(m?.samvaer?.unntak || {}).length;
+}
 
 const FARGER = [
   "#3B6EA5", "#B5527A", "#7E5BB5", "#2FA39A", "#E08A5B",
@@ -75,6 +80,24 @@ export function tegn(rot) {
       skoleelev.checked = !!m.skoleelev;
       skoleelev.addEventListener("change", () => {
         m.skoleelev = skoleelev.checked;
+        if (m.skoleelev) m.barnehagebarn = false;
+        oppdater(() => {}, "medlemmer");
+        tegnMedlemmer();
+      });
+
+      const barnehagebarn = el("input", { type: "checkbox" });
+      barnehagebarn.checked = !!m.barnehagebarn;
+      barnehagebarn.addEventListener("change", () => {
+        m.barnehagebarn = barnehagebarn.checked;
+        if (m.barnehagebarn) m.skoleelev = false;
+        oppdater(() => {}, "medlemmer");
+        tegnMedlemmer();
+      });
+
+      const harOppgaver = el("input", { type: "checkbox" });
+      harOppgaver.checked = m.harOppgaver !== false;
+      harOppgaver.addEventListener("change", () => {
+        m.harOppgaver = harOppgaver.checked;
         oppdater(() => {}, "medlemmer");
       });
 
@@ -122,7 +145,7 @@ export function tegn(rot) {
           return;
         oppdater((d) => {
           d.medlemmer = d.medlemmer.filter((x) => x.id !== m.id);
-          delete d.uke[m.id];
+          fjernMedlemFraUker(m.id);
           delete d.oppgaverAntall[m.id];
           delete d.rydde[m.id];
         }, "medlemmer");
@@ -141,6 +164,16 @@ export function tegn(rot) {
           document.createTextNode(" Skoleelev (viser Skole/Fri)"),
         ]),
         el("label", { class: "avkrysning" }, [
+          barnehagebarn,
+          document.createTextNode(" Barnehagebarn (viser Barnehage/Fri)"),
+        ]),
+        m.rolle === "barn"
+          ? el("label", { class: "avkrysning" }, [
+              harOppgaver,
+              document.createTextNode(" Har egne oppgaver og rydding"),
+            ])
+          : null,
+        el("label", { class: "avkrysning" }, [
           samvaer,
           document.createTextNode(" Delt bosted (annenhver uke)"),
         ]),
@@ -151,7 +184,30 @@ export function tegn(rot) {
               el(
                 "div",
                 { class: "hjelp" },
-                "Partallsuke: hjemme fra denne dagen. Oddetallsuke: hjemme fram til denne dagen.",
+                "Partallsuke: hjemme fra denne dagen. Oddetallsuke: hjemme fram til denne dagen. Enkeltdager endres ved å trykke på ruta i ukeplanen.",
+              ),
+            ])
+          : null,
+        m.samvaer?.aktiv && antallUnntak(m)
+          ? el("div", { class: "unntak-linje" }, [
+              el(
+                "span",
+                {},
+                `${antallUnntak(m)} ${antallUnntak(m) === 1 ? "dag avviker" : "dager avviker"} fra turnusen`,
+              ),
+              el(
+                "button",
+                {
+                  class: "samvaer-tilbake",
+                  onclick: () => {
+                    oppdater(() => {
+                      m.samvaer.unntak = {};
+                    }, "medlemmer");
+                    tegnMedlemmer();
+                    toast("Avvikene er fjernet");
+                  },
+                },
+                "nullstill",
               ),
             ])
           : null,
@@ -213,10 +269,11 @@ export function tegn(rot) {
                   rolle: rolle.value,
                   visIUkeplan: true,
                   skoleelev: false,
-                  samvaer: { aktiv: false, byttedag: 2 },
+                  barnehagebarn: false,
+                  harOppgaver: rolle.value === "barn",
+                  samvaer: { aktiv: false, byttedag: 2, unntak: {} },
                   forslag: [],
                 });
-                d.uke[unik] = tomUke();
                 if (rolle.value === "barn") {
                   d.oppgaverAntall[unik] = {};
                   d.rydde[unik] = { steg: Array(11).fill(false), sistBelonnetUke: null, belonningSum: 0 };

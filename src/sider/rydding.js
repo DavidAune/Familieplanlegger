@@ -6,8 +6,8 @@ import { el } from "../kjerne/dom.js";
 import { toast } from "../kjerne/toast.js";
 import { bekreft } from "../kjerne/modal.js";
 import { hentData, abonner, varsle } from "../kjerne/lager.js";
-import { barn } from "../kjerne/familie.js";
-import { erOddetallsuke, langDato, dagerMellom } from "../kjerne/dato.js";
+import { barnMedOppgaver } from "../kjerne/familie.js";
+import { langDato, dagerMellom } from "../kjerne/dato.js";
 import { gaaTil } from "../kjerne/ruter.js";
 import {
   RYDDE_STEG,
@@ -16,16 +16,18 @@ import {
   nullstillSteg,
   nesteRyddeFrist,
   fullforRydding,
+  fristUke,
+  fristTekst,
 } from "../funksjoner/oppgaver.js";
 
 export function tegn(rot) {
-  const barna = barn();
+  const barna = barnMedOppgaver();
   if (!barna.length) {
     rot.append(
       el("div", { class: "kort polstret" }, [
-        el("h2", {}, "Ingen barn er registrert"),
-        el("p", {}, "Legg til et familiemedlem med rollen «barn» under Innstillinger."),
-        el("button", { class: "btn", onclick: () => gaaTil("innstillinger") }, "Gå til innstillinger"),
+        el("h2", {}, "Ingen barn med oppgaver"),
+        el("p", {}, "Ingen av barna er satt opp med egne oppgaver. Huk av «Har egne oppgaver og rydding» under Familie."),
+        el("button", { class: "btn", onclick: () => gaaTil("familie") }, "Gå til Familie"),
       ]),
     );
     return;
@@ -70,7 +72,7 @@ export function tegn(rot) {
         el(
           "p",
           { class: "jos-hjelp" },
-          `Trykk deg gjennom stegene. Klar innen fristen = ${belop} kr 🎉`,
+          `Trykk deg gjennom stegene. Klar innen fristen (${fristTekst()}) = ${belop} kr 🎉`,
         ),
       ]),
     );
@@ -79,7 +81,7 @@ export function tegn(rot) {
   function tegnInfo() {
     const belop = hentData().innst.ryddeBelonning ?? 25;
     const frist = nesteRyddeFrist();
-    const denneUka = erOddetallsuke(new Date());
+    const denneUka = fristUke(new Date());
     const dagerIgjen = frist ? dagerMellom(new Date(), frist) : null;
 
     infoRad.innerHTML = "";
@@ -88,7 +90,7 @@ export function tegn(rot) {
         el(
           "div",
           { class: "lab" },
-          denneUka ? "Frist DENNE uka (oddetallsuke)" : "Neste frist",
+          denneUka ? "Frist DENNE uka" : "Neste frist",
         ),
         el("div", { class: "stor" }, frist ? langDato(frist) : "–"),
         dagerIgjen != null

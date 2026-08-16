@@ -7,7 +7,15 @@ import { el, esc } from "../kjerne/dom.js";
 import { visModal } from "../kjerne/modal.js";
 import { hentData, lagre, varsle } from "../kjerne/lager.js";
 import { UKEDAGER } from "../kjerne/dato.js";
-import { celle, forslagForRad, medlem, erHjemme } from "../kjerne/familie.js";
+import {
+  forslagForRad,
+  medlem,
+  erHjemme,
+  erUnntak,
+  folgerRegel,
+  settSamvaerForDag,
+} from "../kjerne/familie.js";
+import { aktivUke, celle, lesTransport, settTransport } from "../kjerne/uker.js";
 
 function erTransport(rad) {
   return rad === "levering" || rad === "henting";
@@ -24,7 +32,7 @@ function radNavn(rad) {
  * Åpner celleredigereren.
  * `vedEndring` kalles hver gang noe lagres, så kalleren kan tegne om.
  */
-export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
+export function apneCelle(rad, dag, { dato = null, vedEndring = null, nokkel = aktivUke() } = {}) {
   const d = hentData();
   const m = medlem(rad);
   let tittel = radNavn(rad) + " – " + UKEDAGER[dag];
@@ -49,7 +57,7 @@ export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
     linjer.innerHTML = "";
 
     if (erTransport(rad)) {
-      const h = d.uke[rad][dag] || { tid: "", hvem: "" };
+      const h = lesTransport(rad, dag, nokkel);
       const tid = el("input", { type: "time", class: "tid-inp", value: h.tid || "" });
       const hvem = el("select", { class: "hvem-sel" });
       hvem.innerHTML =
@@ -58,11 +66,11 @@ export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
           .map((o) => `<option ${o === h.hvem ? "selected" : ""}>${esc(o)}</option>`)
           .join("");
       tid.addEventListener("input", () => {
-        d.uke[rad][dag] = { ...(d.uke[rad][dag] || {}), tid: tid.value };
+        settTransport(rad, dag, { tid: tid.value }, nokkel);
         lagreOgVarsle();
       });
       hvem.addEventListener("change", () => {
-        d.uke[rad][dag] = { ...(d.uke[rad][dag] || {}), hvem: hvem.value };
+        settTransport(rad, dag, { hvem: hvem.value }, nokkel);
         lagreOgVarsle();
       });
       linjer.append(el("div", { class: "entry-rad" }, [tid, hvem]));
@@ -71,7 +79,7 @@ export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
     }
 
     leggLinjeKnapp.classList.remove("skjult");
-    const arr = celle(rad, dag);
+    const arr = celle(rad, dag, nokkel);
     if (!arr.length) {
       linjer.append(
         el(
@@ -114,6 +122,45 @@ export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
     if (felt.length) felt[felt.length - 1].focus();
   }
 
+  /* Samvær kan overstyres for enkeltdager, f.eks. ved bytte av helg. */
+  if (m?.samvaer?.aktiv && dato) {
+    const bryter = el("div", { class: "samvaer-bryter" });
+
+    const tegnBryter = () => {
+      bryter.innerHTML = "";
+      const hjemme = erHjemme(m, dato);
+      bryter.append(el("span", { class: "samvaer-tekst" }, "Denne dagen:"));
+      [
+        [true, "🏡 Hjemme hos oss"],
+        [false, "👤 Til mor"],
+      ].forEach(([verdi, tekst]) => {
+        const knapp = el(
+          "button",
+          { class: "chip" + (hjemme === verdi ? " valgt" : "") },
+          tekst,
+        );
+        knapp.addEventListener("click", () => {
+          settSamvaerForDag(m, dato, verdi);
+          tegnBryter();
+          lagreOgVarsle();
+        });
+        bryter.append(knapp);
+      });
+      if (erUnntak(m, dato)) {
+        const tilbake = el("button", { class: "samvaer-tilbake" }, "↺ følg vanlig turnus");
+        tilbake.addEventListener("click", () => {
+          settSamvaerForDag(m, dato, folgerRegel(m, dato));
+          tegnBryter();
+          lagreOgVarsle();
+        });
+        bryter.append(tilbake);
+      }
+    };
+
+    tegnBryter();
+    innhold.append(bryter);
+  }
+
   if (!erTransport(rad)) {
     forslagForRad(rad).forEach((f) => {
       const knapp = el(
@@ -122,7 +169,7 @@ export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
         f,
       );
       knapp.addEventListener("click", () => {
-        const arr = celle(rad, dag);
+        const arr = celle(rad, dag, nokkel);
         if (rad === "david" && f === "Reise")
           arr.push({ tid: "", tekst: "✈️ Reise til … (hjem kl. …)" });
         else arr.push({ tid: "", tekst: f });
@@ -136,7 +183,7 @@ export function apneCelle(rad, dag, { dato = null, vedEndring = null } = {}) {
   }
 
   leggLinjeKnapp.addEventListener("click", () => {
-    celle(rad, dag).push({ tid: "", tekst: "" });
+    celle(rad, dag, nokkel).push({ tid: "", tekst: "" });
     tegnLinjer();
     lagreOgVarsle();
     fokuserSiste();

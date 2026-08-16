@@ -20,11 +20,12 @@ import "./styles/innstillinger.css";
 import "./styles/print.css";
 
 import { $ } from "./kjerne/dom.js";
-import { lastInn, hentData, startFanesynk } from "./kjerne/lager.js";
+import { lastInn, hentData, lagre, startFanesynk } from "./kjerne/lager.js";
 import { startRuter } from "./kjerne/ruter.js";
 import { byggSkall } from "./ui/skall.js";
 import { settTema, settStorskjerm } from "./ui/tema.js";
 import { hentKalender } from "./tjenester/ical.js";
+import { tilbakestillAktivUke, ryddGamleUker } from "./kjerne/uker.js";
 
 function start() {
   const data = lastInn();
@@ -32,6 +33,10 @@ function start() {
   settTema(data.innst.tema);
   settStorskjerm(data.innst.storskjerm);
   startFanesynk();
+
+  // Start alltid på inneværende uke, og rydd bort gamle tomme uker
+  tilbakestillAktivUke();
+  if (ryddGamleUker()) lagre();
 
   byggSkall($("#app-header"));
   startRuter($("#app-main"));

@@ -2,17 +2,13 @@
    Fletting og migrering av lagrede data.
 
    Appen har vært gjennom flere datamodeller (v1–v4 i den gamle
-   én-fils-versjonen). All oppgradering skjer her, slik at ingen
-   andre moduler trenger å kjenne til gamle formater.
+   én-fils-versjonen, v5 ved oppdelingen, v6 da planen ble lagret
+   per uke). All oppgradering skjer her, slik at ingen andre
+   moduler trenger å kjenne til gamle formater.
    ============================================================ */
 
-import {
-  DATAVERSJON,
-  standardData,
-  standardMedlemmer,
-  tomUke,
-  transportStandard,
-} from "./standard.js";
+import { DATAVERSJON, standardData, standardMedlemmer } from "./standard.js";
+import { isoUke, isoUkeAar } from "../kjerne/dato.js";
 
 /** Dyp fletting: standard gir struktur, lagret gir verdier. */
 export function flettInn(std, lagret) {
@@ -26,6 +22,12 @@ export function flettInn(std, lagret) {
     return ut;
   }
   return lagret !== undefined ? lagret : std;
+}
+
+/* Lokal kopi av ukenøkkelen, så migreringen slipper å importere
+   uker.js (som igjen ville importert lagringen – og gitt en sirkel). */
+function ukeNokkelFor(dato) {
+  return `${isoUkeAar(dato)}-W${String(isoUke(dato)).padStart(2, "0")}`;
 }
 
 const GAMLE_MEDLEM_IDER = ["david", "maria", "josefine", "john", "pernille"];
@@ -76,9 +78,20 @@ function normaliserMedlemmer(data) {
       rolle: kilde.rolle || mal.rolle || "voksen",
       visIUkeplan: kilde.visIUkeplan !== undefined ? !!kilde.visIUkeplan : true,
       skoleelev: kilde.skoleelev !== undefined ? !!kilde.skoleelev : !!mal.skoleelev,
+      barnehagebarn: kilde.barnehagebarn !== undefined ? !!kilde.barnehagebarn : false,
+      // Barn som er for små til egne oppgave- og ryddesider
+      harOppgaver:
+        kilde.harOppgaver !== undefined
+          ? !!kilde.harOppgaver
+          : (kilde.rolle || mal.rolle) === "barn",
       samvaer: {
         aktiv: kilde.samvaer?.aktiv !== undefined ? !!kilde.samvaer.aktiv : !!mal.samvaer?.aktiv,
         byttedag: kilde.samvaer?.byttedag ?? mal.samvaer?.byttedag ?? 2,
+        // Enkeltdager som avviker fra annenhver-uke-regelen:
+        // { "2026-08-17": true }  (true = hjemme hos oss)
+        unntak: kilde.samvaer?.unntak && typeof kilde.samvaer.unntak === "object"
+          ? kilde.samvaer.unntak
+          : {},
       },
       forslag: Array.isArray(kilde.forslag)
         ? kilde.forslag
@@ -103,29 +116,33 @@ function normaliserRad(verdi) {
   );
 }
 
-export function migrer(data) {
-  const u = (data.uke = data.uke || {});
+function tomDagliste() {
+  return Array.from({ length: 7 }, () => []);
+}
 
-  // --- Medlemmer (må skje før uke-radene, som er nøklet på medlems-id) ---
-  normaliserMedlemmer(data);
+/**
+ * Normaliserer innholdet i én uke: rader for alle medlemmer,
+ * riktig form på oppføringer, og transport uten helgeverdier.
+ */
+function normaliserUke(u, medlemmer) {
+  if (!u || typeof u !== "object") u = {};
 
-  // --- v2: john + pernille ble skilt fra johnPernille ---
+  // v2: john + pernille ble skilt fra johnPernille
   if (u.johnPernille) {
     const johnTom = !Array.isArray(u.john) || u.john.every((d) => !Array.isArray(d) || !d.length);
     if (johnTom) u.john = u.johnPernille;
-    if (!Array.isArray(u.pernille)) u.pernille = tomUke();
+    if (!Array.isArray(u.pernille)) u.pernille = tomDagliste();
     delete u.johnPernille;
   }
 
-  // --- Ukerader for alle medlemmer + uteaktiviteter ---
-  const radNokler = [...data.medlemmer.map((m) => m.id), "uteaktiviteter"];
+  const radNokler = [...medlemmer.map((m) => m.id), "uteaktiviteter"];
   radNokler.forEach((r) => {
-    if (!Array.isArray(u[r])) u[r] = tomUke();
+    if (!Array.isArray(u[r])) u[r] = tomDagliste();
     for (let i = 0; i < 7; i++) u[r][i] = normaliserRad(u[r][i]);
     u[r].length = 7;
   });
 
-  // --- v3: josefineFritid ble slått sammen med josefine ---
+  // v3: josefineFritid ble slått sammen med josefine
   if (u.josefineFritid) {
     for (let i = 0; i < 7; i++) {
       const v = u.josefineFritid[i];
@@ -135,11 +152,8 @@ export function migrer(data) {
     delete u.josefineFritid;
   }
 
-  // --- Levering og henting ---
   ["levering", "henting"].forEach((r) => {
-    const stdTid = r === "levering" ? "07:00" : "16:00";
-    const stdHvem = r === "levering" ? "Begge" : "Maria";
-    if (!Array.isArray(u[r])) u[r] = transportStandard(stdTid, stdHvem);
+    if (!Array.isArray(u[r])) u[r] = Array.from({ length: 7 }, () => ({ tid: "", hvem: "" }));
     for (let i = 0; i < 7; i++) {
       const h = u[r][i];
       if (typeof h === "string") u[r][i] = { tid: "", hvem: h };
@@ -150,10 +164,47 @@ export function migrer(data) {
     u[r][6] = { tid: "", hvem: "" };
   });
 
-  // --- Rydd bort ukerader for medlemmer som ikke finnes lenger ---
+  // Rader for medlemmer som ikke finnes lenger
   const gyldige = new Set([...radNokler, "levering", "henting"]);
   Object.keys(u).forEach((k) => {
     if (!gyldige.has(k)) delete u[k];
+  });
+
+  return u;
+}
+
+function normaliserMiddager(m) {
+  return Array.isArray(m) && m.length === 7 ? m.map((x) => x || "") : ["", "", "", "", "", "", ""];
+}
+
+export function migrer(data) {
+  // --- Medlemmer (må skje først – ukeradene er nøklet på medlems-id) ---
+  normaliserMedlemmer(data);
+
+  // --- v6: planen flyttes fra én uke til uker[nøkkel] ---
+  if (!data.uker || typeof data.uker !== "object") data.uker = {};
+  if (data.uke && typeof data.uke === "object") {
+    const nokkel = ukeNokkelFor(new Date());
+    const eksisterende = data.uker[nokkel];
+    data.uker[nokkel] = {
+      uke: normaliserUke(data.uke, data.medlemmer),
+      middager: normaliserMiddager(data.middager ?? eksisterende?.middager),
+      beskjed: data.beskjed ?? eksisterende?.beskjed ?? "",
+    };
+  }
+  delete data.uke;
+  delete data.middager;
+  delete data.beskjed;
+
+  Object.keys(data.uker).forEach((nokkel) => {
+    const u = data.uker[nokkel];
+    if (!u || typeof u !== "object") {
+      delete data.uker[nokkel];
+      return;
+    }
+    u.uke = normaliserUke(u.uke, data.medlemmer);
+    u.middager = normaliserMiddager(u.middager);
+    u.beskjed = typeof u.beskjed === "string" ? u.beskjed : "";
   });
 
   // --- Oppgaver: flat struktur → per barn ---
@@ -177,15 +228,20 @@ export function migrer(data) {
 
   // --- Rydding: flat struktur → per barn ---
   const antallSteg = 11;
-  const tomRydde = () => ({ steg: Array(antallSteg).fill(false), sistBelonnetUke: null, belonningSum: 0 });
+  const tomRydde = () => ({
+    steg: Array(antallSteg).fill(false),
+    sistBelonnetUke: null,
+    belonningSum: 0,
+  });
   if (!data.rydde || typeof data.rydde !== "object") data.rydde = {};
   if (Array.isArray(data.rydde.steg)) {
-    const gammel = {
-      steg: data.rydde.steg,
-      sistBelonnetUke: data.rydde.sistBelonnetUke ?? null,
-      belonningSum: data.rydde.belonningSum || 0,
+    data.rydde = {
+      [forsteBarn]: {
+        steg: data.rydde.steg,
+        sistBelonnetUke: data.rydde.sistBelonnetUke ?? null,
+        belonningSum: data.rydde.belonningSum || 0,
+      },
     };
-    data.rydde = { [forsteBarn]: gammel };
   }
   data.medlemmer.forEach((m) => {
     if (m.rolle !== "barn") return;
@@ -213,8 +269,6 @@ export function migrer(data) {
   if (!Array.isArray(data.bursdager)) data.bursdager = [];
   if (!Array.isArray(data.middagshistorikk)) data.middagshistorikk = [];
   if (!Array.isArray(data.egneOppskrifter)) data.egneOppskrifter = [];
-  if (!Array.isArray(data.middager) || data.middager.length !== 7)
-    data.middager = ["", "", "", "", "", "", ""];
 
   // --- Kalender og skole ---
   if (!data.kalender) data.kalender = { url: "", proxy: "", sisteOppdatering: null, events: [] };
@@ -225,6 +279,7 @@ export function migrer(data) {
   }
   if (!data.skole) data.skole = {};
   if (!Array.isArray(data.skole.fridager)) data.skole.fridager = [];
+  if (!Array.isArray(data.skole.barnehageFridager)) data.skole.barnehageFridager = [];
   if (data.skole.visSkole === undefined) data.skole.visSkole = true;
 
   // --- Innstillinger ---
@@ -235,6 +290,11 @@ export function migrer(data) {
   }
   if (!data.innst.modulSidebar.includes("bildeplan")) data.innst.modulSidebar.push("bildeplan");
   data.innst.visRader = { ...std.visRader, ...(data.innst.visRader || {}) };
+  data.innst.standardTransport = {
+    ...std.standardTransport,
+    ...(data.innst.standardTransport || {}),
+  };
+  data.innst.ryddeFrist = { ...std.ryddeFrist, ...(data.innst.ryddeFrist || {}) };
 
   data.dataversjon = DATAVERSJON;
   return data;

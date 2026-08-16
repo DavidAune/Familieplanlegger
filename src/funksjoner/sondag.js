@@ -6,7 +6,17 @@ import { el, esc } from "../kjerne/dom.js";
 import { visModal } from "../kjerne/modal.js";
 import { toast } from "../kjerne/toast.js";
 import { hentData, lagre, varsle } from "../kjerne/lager.js";
-import { UKEDAGER, UKEDAG_KORT } from "../kjerne/dato.js";
+import { UKEDAGER, UKEDAG_KORT, ukedagIndeks } from "../kjerne/dato.js";
+import {
+  denneUka,
+  forskyvUke,
+  ukenummer,
+  nokkelensDatoer,
+  lesTransport,
+  settTransport,
+  lesBeskjed,
+  settBeskjed,
+} from "../kjerne/uker.js";
 import { gaaTil } from "../kjerne/ruter.js";
 import { middagForDag } from "./middag.js";
 import { settInnFaste } from "./faste.js";
@@ -16,17 +26,23 @@ import { hentKalender } from "../tjenester/ical.js";
 export function apneSondagsplanlegging() {
   const d = hentData();
 
+  // Planlegger man i helga, er det neste uke man gjør klar.
+  const iHelg = ukedagIndeks(new Date()) >= 5;
+  const nokkel = iHelg ? forskyvUke(denneUka(), 1) : denneUka();
+  const datoer = nokkelensDatoer(nokkel);
+  const spenn = `${datoer[0].getDate()}.${datoer[0].getMonth() + 1}. – ${datoer[6].getDate()}.${datoer[6].getMonth() + 1}.`;
+
   visModal({
     emoji: "🗓️",
     tittel: "Søndagsplanlegging",
-    meta: "Gjør neste uke klar – steg for steg",
+    meta: `Gjør uke ${ukenummer(nokkel)} klar (${spenn})`,
     toppFarge: "linear-gradient(135deg,var(--amber),#E0A85B)",
     innhold: (lukk) => {
       const kropp = el("div");
 
       /* --- 1. Middager --- */
       const mangler = [];
-      for (let i = 0; i < 7; i++) if (!middagForDag(i)) mangler.push(UKEDAGER[i]);
+      for (let i = 0; i < 7; i++) if (!middagForDag(i, nokkel)) mangler.push(UKEDAGER[i]);
 
       kropp.append(el("h4", {}, "1. Middager"));
       if (mangler.length) {
@@ -65,7 +81,7 @@ export function apneSondagsplanlegging() {
           {
             class: "btn sek liten",
             onclick: () => {
-              const n = settInnFaste();
+              const n = settInnFaste(nokkel);
               varsle("faste");
               toast(n ? `La inn ${n} faste aktiviteter ✓` : "Ingenting nytt å legge inn");
             },
@@ -102,7 +118,7 @@ export function apneSondagsplanlegging() {
       const transport = el("div", { class: "sondag-henting" });
       for (let i = 0; i < 5; i++) {
         ["levering", "henting"].forEach((type, j) => {
-          const verdi = d.uke[type][i] || { tid: "", hvem: "" };
+          const verdi = lesTransport(type, i, nokkel);
           const rad = el("div", { class: "sh-rad" });
           rad.append(el("span", { class: "sh-dag" }, j === 0 ? UKEDAG_KORT[i] : ""));
           rad.append(
@@ -117,13 +133,11 @@ export function apneSondagsplanlegging() {
               .map((o) => `<option ${o === verdi.hvem ? "selected" : ""}>${esc(o)}</option>`)
               .join("");
           tid.addEventListener("input", () => {
-            d.uke[type][i].tid = tid.value;
-            lagre();
+            settTransport(type, i, { tid: tid.value }, nokkel);
             varsle("transport");
           });
           hvem.addEventListener("change", () => {
-            d.uke[type][i].hvem = hvem.value;
-            lagre();
+            settTransport(type, i, { hvem: hvem.value }, nokkel);
             varsle("transport");
           });
           rad.append(tid, hvem);
@@ -140,7 +154,7 @@ export function apneSondagsplanlegging() {
           {
             class: "btn sek liten",
             onclick: () => {
-              const n = byggFraUka();
+              const n = byggFraUka({ nokkel });
               varsle("handle");
               toast(n ? `La til ${n} varer fra ukas middager 🛒` : "Ingen middager valgt ennå");
             },
@@ -161,10 +175,9 @@ export function apneSondagsplanlegging() {
         },
         placeholder: "Skriv ukens beskjed …",
       });
-      beskjed.value = d.beskjed || "";
+      beskjed.value = lesBeskjed(nokkel);
       beskjed.addEventListener("input", () => {
-        d.beskjed = beskjed.value;
-        lagre();
+        settBeskjed(beskjed.value, nokkel);
         varsle("beskjed");
       });
       kropp.append(beskjed);

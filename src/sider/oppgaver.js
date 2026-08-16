@@ -6,7 +6,7 @@ import { el } from "../kjerne/dom.js";
 import { toast } from "../kjerne/toast.js";
 import { bekreft } from "../kjerne/modal.js";
 import { hentData, abonner } from "../kjerne/lager.js";
-import { barn } from "../kjerne/familie.js";
+import { barnMedOppgaver } from "../kjerne/familie.js";
 import { gaaTil } from "../kjerne/ruter.js";
 import {
   antallFor,
@@ -18,17 +18,17 @@ import {
 } from "../funksjoner/oppgaver.js";
 
 export function tegn(rot) {
-  const barna = barn();
+  const barna = barnMedOppgaver();
   if (!barna.length) {
     rot.append(
       el("div", { class: "kort polstret" }, [
-        el("h2", {}, "Ingen barn er registrert"),
+        el("h2", {}, "Ingen barn med oppgaver"),
         el(
           "p",
           {},
-          "Legg til et familiemedlem med rollen «barn» under Innstillinger for å bruke oppgavesiden.",
+          "Ingen av barna er satt opp med egne oppgaver. Huk av «Har egne oppgaver og rydding» under Familie.",
         ),
-        el("button", { class: "btn", onclick: () => gaaTil("innstillinger") }, "Gå til innstillinger"),
+        el("button", { class: "btn", onclick: () => gaaTil("familie") }, "Gå til Familie"),
       ]),
     );
     return;

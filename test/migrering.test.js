@@ -6,6 +6,18 @@ import assert from "node:assert/strict";
 
 import { flettInn, migrer } from "../src/data/migrering.js";
 import { standardData } from "../src/data/standard.js";
+import { isoUke, isoUkeAar } from "../src/kjerne/dato.js";
+
+/** Nøkkelen for inneværende uke – dit gamle data havner. */
+function naaNokkel() {
+  const d = new Date();
+  return `${isoUkeAar(d)}-W${String(isoUke(d)).padStart(2, "0")}`;
+}
+
+/** Ukeinnholdet gamle data ble migrert til. */
+function migrertUke(d) {
+  return d.uker[naaNokkel()];
+}
 
 /** Slik så lagrede data ut i den gamle versjonen. */
 function gammelLagring() {
@@ -70,30 +82,41 @@ test("gamle forslagslister flyttes til riktig medlem", () => {
   assert.equal(d.innst.davidForslag, undefined);
 });
 
-test("johnPernille splittes, og josefineFritid slås inn i josefine", () => {
+test("planen flyttes inn under inneværende ukes nøkkel", () => {
   const d = migrertGammel();
-  assert.equal(d.uke.johnPernille, undefined);
-  assert.equal(d.uke.john[0][0].tekst, "Barnehage");
-  assert.deepEqual(d.uke.pernille[0], []);
-  assert.equal(d.uke.josefineFritid, undefined);
-  assert.equal(d.uke.josefine[0][0].tekst, "Fotballtrening");
+  assert.equal(d.uke, undefined, "den gamle flate uka skal være borte");
+  assert.equal(d.middager, undefined);
+  assert.equal(d.beskjed, undefined);
+  const u = migrertUke(d);
+  assert.ok(u, "uka skal finnes under sin egen nøkkel");
+  assert.equal(u.middager[0], "taco");
+  assert.equal(u.beskjed, "Husk fotballsko");
+});
+
+test("johnPernille splittes, og josefineFritid slås inn i josefine", () => {
+  const u = migrertUke(migrertGammel()).uke;
+  assert.equal(u.johnPernille, undefined);
+  assert.equal(u.john[0][0].tekst, "Barnehage");
+  assert.deepEqual(u.pernille[0], []);
+  assert.equal(u.josefineFritid, undefined);
+  assert.equal(u.josefine[0][0].tekst, "Fotballtrening");
 });
 
 test("tekstceller blir til {tid, tekst}", () => {
-  const d = migrertGammel();
-  assert.deepEqual(d.uke.maria[0], [{ tid: "", tekst: "Sent møte" }]);
-  assert.deepEqual(d.uke.david[0], [{ tid: "09:00", tekst: "Hjemmekontor" }]);
+  const u = migrertUke(migrertGammel()).uke;
+  assert.deepEqual(u.maria[0], [{ tid: "", tekst: "Sent møte" }]);
+  assert.deepEqual(u.david[0], [{ tid: "09:00", tekst: "Hjemmekontor" }]);
 });
 
 test("levering og henting normaliseres, helg tømmes", () => {
-  const d = migrertGammel();
-  assert.deepEqual(d.uke.levering[0], { tid: "", hvem: "Begge" });
-  assert.deepEqual(d.uke.henting[0], { tid: "16:00", hvem: "Maria" });
+  const u = migrertUke(migrertGammel()).uke;
+  assert.deepEqual(u.levering[0], { tid: "", hvem: "Begge" });
+  assert.deepEqual(u.henting[0], { tid: "16:00", hvem: "Maria" });
   // Tomme hverdager forblir tomme (den gamle appen fylte dem inn på nytt
   // ved hver innlasting, så en tømt rute kom alltid tilbake).
-  assert.deepEqual(d.uke.henting[1], { tid: "", hvem: "" });
-  assert.deepEqual(d.uke.levering[5], { tid: "", hvem: "" });
-  assert.deepEqual(d.uke.henting[6], { tid: "", hvem: "" });
+  assert.deepEqual(u.henting[1], { tid: "", hvem: "" });
+  assert.deepEqual(u.levering[5], { tid: "", hvem: "" });
+  assert.deepEqual(u.henting[6], { tid: "", hvem: "" });
 });
 
 test("oppgaverGjort blir til antall per barn", () => {
@@ -127,6 +150,12 @@ test("nye felter får standardverdier", () => {
   assert.deepEqual(d.egneOppskrifter, []);
   assert.equal(d.innst.tema, "auto");
   assert.equal(d.innst.ryddeBelonning, 25);
+  assert.equal(d.innst.butikk, "rema");
+  assert.deepEqual(d.innst.ryddeFrist, { ukedag: 1, ukeType: "oddetall" });
+  assert.deepEqual(d.skole.barnehageFridager, []);
+  assert.equal(d.medlemmer[2].harOppgaver, true);
+  assert.equal(d.medlemmer[2].barnehagebarn, false);
+  assert.deepEqual(d.medlemmer[2].samvaer.unntak, {});
   assert.equal(d.kalender.medlemId, "josefine");
   assert.equal(d.innst.visRader.vaer, true);
 });
@@ -134,8 +163,6 @@ test("nye felter får standardverdier", () => {
 test("egne verdier overlever migreringen", () => {
   const d = migrertGammel();
   assert.equal(d.fokus, "Hente pakke");
-  assert.equal(d.beskjed, "Husk fotballsko");
-  assert.equal(d.middager[0], "taco");
   assert.equal(d.kalender.url, "https://spond.example/kal.ics");
   assert.equal(d.skole.fridager[0].aarsak, "Høstferie");
   assert.equal(d.innst.fasteAktiviteter[0].tekst, "Trening");
@@ -145,7 +172,7 @@ test("migrering er idempotent", () => {
   const en = migrertGammel();
   const to = migrer(flettInn(standardData(), JSON.parse(JSON.stringify(en))));
   assert.deepEqual(to.medlemmer, en.medlemmer);
-  assert.deepEqual(to.uke, en.uke);
+  assert.deepEqual(to.uker, en.uker);
   assert.deepEqual(to.oppgaverAntall, en.oppgaverAntall);
   assert.deepEqual(to.rydde, en.rydde);
 });
@@ -153,8 +180,7 @@ test("migrering er idempotent", () => {
 test("helt tomt lager gir gyldige standarddata", () => {
   const d = migrer(flettInn(standardData(), {}));
   assert.equal(d.medlemmer.length, 5);
-  assert.equal(d.uke.david.length, 7);
-  assert.equal(d.uke.levering.length, 7);
+  assert.deepEqual(d.uker, {}, "ingen uker før noe er lagt inn");
   assert.ok(d.rydde.josefine);
 });
 
@@ -166,8 +192,9 @@ test("ukerader for fjernede medlemmer ryddes bort", () => {
     d.medlemmer.map((m) => m.id),
     ["david", "maria"],
   );
-  assert.equal(d.uke.josefine, undefined);
-  assert.equal(d.uke.pernille, undefined);
-  assert.ok(d.uke.david);
-  assert.ok(d.uke.levering);
+  const u = migrertUke(d).uke;
+  assert.equal(u.josefine, undefined);
+  assert.equal(u.pernille, undefined);
+  assert.ok(u.david);
+  assert.ok(u.levering);
 });

@@ -3,7 +3,7 @@
    ============================================================ */
 
 import { hentData, lagre } from "../kjerne/lager.js";
-import { isoUke, erOddetallsuke, ukedagIndeks } from "../kjerne/dato.js";
+import { isoUke, ukedagIndeks, UKEDAGER } from "../kjerne/dato.js";
 
 export const RYDDE_STEG = [
   "Sett på musikk eller en timer på 20 minutter",
@@ -97,12 +97,38 @@ export function nullstillSteg(barnId) {
   lagre();
 }
 
-/** Neste ryddefrist: tirsdag i oddetallsuke. */
+/** Innstillingene for ryddefristen, med fornuftige standardverdier. */
+export function ryddeFristInnst() {
+  const f = hentData().innst?.ryddeFrist || {};
+  return {
+    ukedag: Number.isInteger(f.ukedag) ? f.ukedag : 1, // 0 = mandag
+    ukeType: ["oddetall", "partall", "hver"].includes(f.ukeType) ? f.ukeType : "oddetall",
+  };
+}
+
+/** Gjelder fristen i uka som datoen ligger i? */
+export function fristUke(dato) {
+  const { ukeType } = ryddeFristInnst();
+  if (ukeType === "hver") return true;
+  const oddetall = isoUke(dato) % 2 === 1;
+  return ukeType === "oddetall" ? oddetall : !oddetall;
+}
+
+/** Beskrivelse av fristen, til visning. */
+export function fristTekst() {
+  const { ukedag, ukeType } = ryddeFristInnst();
+  const dag = UKEDAGER[ukedag].toLowerCase();
+  if (ukeType === "hver") return `hver ${dag}`;
+  return `${dag} i ${ukeType}suker`;
+}
+
+/** Neste ryddefrist ut fra innstillingene. */
 export function nesteRyddeFrist(fra = new Date()) {
+  const { ukedag } = ryddeFristInnst();
   const d = new Date(fra);
   d.setHours(0, 0, 0, 0);
-  for (let i = 0; i < 60; i++) {
-    if (d.getDay() === 2 && erOddetallsuke(d)) return new Date(d);
+  for (let i = 0; i < 120; i++) {
+    if (ukedagIndeks(d) === ukedag && fristUke(d)) return new Date(d);
     d.setDate(d.getDate() + 1);
   }
   return null;
@@ -118,8 +144,8 @@ export function fullforRydding(barnId) {
   const r = ryddeFor(barnId);
   const naa = new Date();
   const uke = isoUke(naa);
-  const denneUka = erOddetallsuke(naa);
-  const innenFrist = denneUka && ukedagIndeks(naa) <= 1; // mandag eller tirsdag
+  // Innen fristen = riktig uke, og senest på selve fristdagen
+  const innenFrist = fristUke(naa) && ukedagIndeks(naa) <= ryddeFristInnst().ukedag;
   const belop = d.innst.ryddeBelonning ?? 25;
 
   let resultat = { belonnet: false, alleredeBelonnet: false, belop };

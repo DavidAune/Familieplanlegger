@@ -7,7 +7,7 @@
 export const LAGER_NOKKEL = "familieplanlegger_v1";
 export const KEY_BILDE = "fp_bildeplan";
 export const KEY_PDF = "fp_skolepdf";
-export const DATAVERSJON = 5;
+export const DATAVERSJON = 6;
 
 export const FORSLAG_EPOST = "david.e.aune@gmail.com";
 export const ET_CLIENT = "david-familieplanlegger";
@@ -104,19 +104,12 @@ export function standardMedlemmer() {
 }
 
 export function standardData() {
-  const medlemmer = standardMedlemmer();
-  const uke = { uteaktiviteter: tomUke() };
-  medlemmer.forEach((m) => (uke[m.id] = tomUke()));
-  uke.levering = transportStandard("07:00", "Begge");
-  uke.henting = transportStandard("16:00", "Maria");
-
   return {
     dataversjon: DATAVERSJON,
-    medlemmer,
+    medlemmer: standardMedlemmer(),
     fokus: "",
-    beskjed: "",
-    uke,
-    middager: ["", "", "", "", "", "", ""],
+    // Planen ligger per uke: { "2026-W33": { uke, middager, beskjed } }
+    uker: {},
     middagshistorikk: [], // [{dato:"2026-08-15", rett:"taco"}]
     egneOppskrifter: [],
     postit: [
@@ -179,8 +172,16 @@ export function standardData() {
       ],
       hentingValg: ["David", "Maria", "Begge", "Annen"],
       standardMiddag: ["", "", "", "", "taco", "", "pizza"],
+      // Fylles inn man–fre i nye uker
+      standardTransport: {
+        levering: { tid: "07:00", hvem: "Begge" },
+        henting: { tid: "16:00", hvem: "Maria" },
+      },
       fasteAktiviteter: [],
+      butikk: "rema",
       ryddeBelonning: 25,
+      // Frist for rydding: ukedag 0=man … 6=søn, og hvilke uker den gjelder
+      ryddeFrist: { ukedag: 1, ukeType: "oddetall" },
       modulSidebar: ["huskeliste", "buss", "byvaer", "bildeplan"],
       modulMini: ["hjemme", "pakke"],
       visRader: { vaer: true, levering: true, henting: true, uteaktiviteter: true, middag: true },

@@ -6,17 +6,27 @@
 import { el, esc, $, autoHoyde } from "../kjerne/dom.js";
 import { toast } from "../kjerne/toast.js";
 import { hentData, lagreStille, abonner } from "../kjerne/lager.js";
-import { UKEDAGER, UKEDAG_KORT, ukensDatoer, idag, hhmm } from "../kjerne/dato.js";
+import { UKEDAGER, UKEDAG_KORT, idag, hhmm, erSammeDag } from "../kjerne/dato.js";
 import {
   ukeplanRader,
   erHjemme,
-  skoleStatus,
+  erUnntak,
+  dagStatus,
   eventsForDag,
   erFotball,
   bursdagerForDag,
   alderPaa,
-  medlem,
 } from "../kjerne/familie.js";
+import {
+  aktivUke,
+  denneUka,
+  nokkelensDatoer,
+  lesCelle,
+  lesTransport,
+  lesBeskjed,
+  settBeskjed,
+} from "../kjerne/uker.js";
+import { lagUkevelger } from "../ui/ukevelger.js";
 import { apneCelle } from "../funksjoner/celleeditor.js";
 import { apneEvent } from "../funksjoner/eventmodal.js";
 import { apneOppskrift } from "../funksjoner/oppskriftmodal.js";
@@ -32,8 +42,12 @@ import { lagHjemmeliste, lagPakkeliste } from "../ui/lister-ui.js";
 
 export function tegn(rot) {
   const data = hentData();
-  let datoer = ukensDatoer();
+  let nokkel = aktivUke();
+  let datoer = nokkelensDatoer(nokkel);
   const iDag = idag();
+
+  /** Er uka vi ser på inneværende uke? Da markeres «i dag». */
+  const viserDenneUka = () => nokkel === denneUka();
 
   /* ---------- Fokus og beskjed ---------- */
   const fokusFelt = el("textarea", { rows: "1", placeholder: "Hva er det viktigste i dag?" });
@@ -44,9 +58,9 @@ export function tegn(rot) {
   });
 
   const beskjedFelt = el("textarea", { rows: "1", placeholder: "Skriv en beskjed alle bør se …" });
-  beskjedFelt.value = data.beskjed || "";
+  beskjedFelt.value = lesBeskjed(nokkel);
   beskjedFelt.addEventListener("input", () => {
-    lagreStille((d) => (d.beskjed = beskjedFelt.value));
+    settBeskjed(beskjedFelt.value, nokkel);
     autoHoyde(beskjedFelt);
   });
 
@@ -59,13 +73,22 @@ export function tegn(rot) {
   ]);
 
   /* ---------- Verktøylinje ---------- */
+  /* ---------- Ukevelger ---------- */
+  const ukevelger = lagUkevelger((nyNokkel) => {
+    nokkel = nyNokkel;
+    datoer = nokkelensDatoer(nokkel);
+    beskjedFelt.value = lesBeskjed(nokkel);
+    autoHoyde(beskjedFelt);
+    tegnTabell();
+  });
+
   const verktoy = el("div", { class: "uke-verktoy" }, [
     el(
       "button",
       {
         class: "btn sek liten",
         onclick: () => {
-          const n = settInnFaste();
+          const n = settInnFaste(nokkel);
           tegnTabell();
           toast(n ? `La inn ${n} faste aktiviteter ✓` : "Ingenting nytt å legge inn");
         },
@@ -106,7 +129,7 @@ export function tegn(rot) {
   const tabellRamme = el("div", { class: "tabell-ramme" }, tabell);
 
   function cellHtml(radKey, dag) {
-    const arr = hentData().uke[radKey]?.[dag] || [];
+    const arr = lesCelle(radKey, dag, nokkel);
     if (!arr.length) return `<span class="celle-tom">＋</span>`;
     return arr
       .map(
@@ -120,7 +143,7 @@ export function tegn(rot) {
 
   function transportHtml(radKey, dag) {
     if (dag >= 5) return `<span class="celle-dod">–</span>`;
-    const h = hentData().uke[radKey]?.[dag] || {};
+    const h = lesTransport(radKey, dag, nokkel);
     if (!h.hvem && !h.tid) return `<span class="celle-tom">＋</span>`;
     return `<span class="oppf">${h.tid ? `<span class="tid">${esc(h.tid)}</span>` : ""}${esc(
       h.hvem || "",
@@ -141,16 +164,18 @@ export function tegn(rot) {
     const dato = datoer[dag];
     let ut = "";
 
-    if (m.samvaer?.aktiv && !erHjemme(m, dato))
-      ut += `<span class="merkelapp mor">til mor</span>`;
-
     const hjemme = !m.samvaer?.aktiv || erHjemme(m, dato);
-    if (m.skoleelev && hjemme && d.skole.visSkole) {
-      const st = skoleStatus(dato);
+    if (m.samvaer?.aktiv && !hjemme)
+      ut += `<span class="merkelapp mor">til mor${erUnntak(m, dato) ? " ✎" : ""}</span>`;
+    else if (m.samvaer?.aktiv && erUnntak(m, dato))
+      ut += `<span class="merkelapp hjemme">hjemme ✎</span>`;
+
+    if (hjemme) {
+      const st = dagStatus(m, dato);
       if (st)
         ut += st.fri
           ? `<span class="merkelapp fri">${esc(st.tekst)}</span>`
-          : `<span class="merkelapp skole">Skole</span>`;
+          : `<span class="merkelapp skole">${esc(st.tekst)}</span>`;
     }
 
     if (d.kalender.medlemId === m.id) {
@@ -166,7 +191,7 @@ export function tegn(rot) {
       });
     }
 
-    (d.uke[m.id]?.[dag] || []).forEach((e) => {
+    lesCelle(m.id, dag, nokkel).forEach((e) => {
       ut += `<span class="oppf">${e.tid ? `<span class="tid">${esc(e.tid)}</span>` : ""}${esc(
         e.tekst,
       )}</span>`;
@@ -183,12 +208,13 @@ export function tegn(rot) {
   }
 
   function tegnTabell() {
-    datoer = ukensDatoer();
+    datoer = nokkelensDatoer(nokkel);
     const rader = ukeplanRader();
+    const denne = viserDenneUka();
 
     let html = "<thead><tr><th class='radnavn'></th>";
     UKEDAGER.forEach((_, i) => {
-      html += `<th class="${i === iDag ? "idag" : ""}"><span class="ukedag">${
+      html += `<th class="${denne && i === iDag ? "idag" : ""}"><span class="ukedag">${
         UKEDAG_KORT[i]
       }</span><span class="dnum">${datoer[i].getDate()}.${datoer[i].getMonth() + 1}</span></th>`;
     });
@@ -198,7 +224,7 @@ export function tegn(rot) {
       const kant = rad.farge ? ` style="border-left:4px solid ${esc(rad.farge)}"` : "";
       html += `<tr><td class="radnavn"${kant}>${esc(rad.navn)}</td>`;
       for (let i = 0; i < 7; i++) {
-        const k = i === iDag ? " idag-col" : "";
+        const k = denne && i === iDag ? " idag-col" : "";
         if (rad.type === "vaer") {
           html += `<td class="${k}"><div class="vaer-celle" data-vaer="${i}"><div class="vaer-meta">…</div></div></td>`;
         } else if (rad.type === "middag") {
@@ -230,7 +256,7 @@ export function tegn(rot) {
   function tegnMiddagcelle(i) {
     const celle = tabell.querySelector(`[data-middag="${i}"]`);
     if (!celle) return;
-    const valgt = middagForDag(i);
+    const valgt = middagForDag(i, nokkel);
     if (!valgt) {
       celle.innerHTML = `<span class="mangler">mangler</span>`;
       return;
@@ -238,7 +264,7 @@ export function tegn(rot) {
     const o = finnOppskrift(valgt);
     const navn = o ? `${o.em} ${o.navn}` : valgt;
     const knapp = el("button", { class: "lenke" }, navn);
-    knapp.addEventListener("click", () => (o ? apneOppskrift(valgt, i) : gaaTil("middager")));
+    knapp.addEventListener("click", () => (o ? apneOppskrift(valgt, i, nokkel) : gaaTil("middager")));
     celle.innerHTML = "";
     celle.append(knapp);
   }
@@ -246,6 +272,14 @@ export function tegn(rot) {
   async function hentOgVisVaer() {
     const celler = tabell.querySelectorAll("[data-vaer]");
     if (!celler.length) return;
+    // Værvarselet gjelder bare de nærmeste dagene, så det vises
+    // kun for inneværende uke.
+    if (!viserDenneUka()) {
+      celler.forEach((celle) => {
+        celle.innerHTML = `<div class="vaer-meta">–</div>`;
+      });
+      return;
+    }
     try {
       const varsel = await hentDagsvarsel(7 - iDag);
       varsel.forEach((v, off) => {
@@ -275,6 +309,7 @@ export function tegn(rot) {
     if (!knapp) return;
     apneCelle(knapp.dataset.rad, +knapp.dataset.dag, {
       dato: datoer[+knapp.dataset.dag],
+      nokkel,
       vedEndring: tegnTabell,
     });
   });
@@ -289,7 +324,7 @@ export function tegn(rot) {
   const mini = el("div", { class: "mini-grid" });
   mini.append(lagHjemmeliste(), lagPakkeliste());
 
-  rot.append(fokusrad, verktoy, ukeplanRamme, mini);
+  rot.append(ukevelger.element, fokusrad, verktoy, ukeplanRamme, mini);
 
   tegnTabell();
   brukRekkefolge(sidespalte, "modulSidebar");
@@ -305,7 +340,7 @@ export function tegn(rot) {
   const avslutt = abonner((_, grunn) => {
     if (["celle", "faste", "middag", "kalender", "transport", "erstattet", "nullstilt", "annen-fane"].includes(grunn))
       tegnTabell();
-    if (grunn === "beskjed") beskjedFelt.value = hentData().beskjed || "";
+    if (grunn === "beskjed") beskjedFelt.value = lesBeskjed(nokkel);
   });
 
   return () => avslutt();

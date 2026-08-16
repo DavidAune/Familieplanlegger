@@ -12,19 +12,19 @@ import {
   hhmm,
   langDato,
   isoUke,
-  ukensDatoer,
   dagerMellom,
 } from "../kjerne/dato.js";
 import {
   medlemmer,
   erHjemme,
-  skoleStatus,
+  dagStatus,
   eventsForDag,
   erFotball,
   kommendeBursdager,
   bursdagerForDag,
   alderPaa,
 } from "../kjerne/familie.js";
+import { denneUka, nokkelensDatoer, lesCelle, lesTransport, lesBeskjed, settBeskjed } from "../kjerne/uker.js";
 import { gaaTil } from "../kjerne/ruter.js";
 import { hentDagsvarsel } from "../tjenester/vaer.js";
 import { middagForDag } from "../funksjoner/middag.js";
@@ -36,8 +36,11 @@ import { nesteRyddeFrist } from "../funksjoner/oppgaver.js";
 import { lagHuskeliste, lagBussboks } from "../ui/moduler-ui.js";
 
 export function tegn(rot) {
+  // I dag-siden ser alltid på inneværende uke, uansett hvilken uke
+  // ukeplanen står på.
+  const uke = denneUka();
   const iDag = idag();
-  const datoer = ukensDatoer();
+  const datoer = nokkelensDatoer(uke);
   const dagensDato = datoer[iDag];
   const imorgenIndeks = iDag < 6 ? iDag + 1 : null;
 
@@ -107,8 +110,8 @@ export function tegn(rot) {
 
         if (!hjemme) innslag.push({ type: "mor", tekst: "til mor" });
 
-        if (m.skoleelev && hjemme && d.skole.visSkole) {
-          const st = skoleStatus(dato);
+        if (hjemme) {
+          const st = dagStatus(m, dato);
           if (st) innslag.push({ type: st.fri ? "fri" : "skole", tekst: st.tekst });
         }
 
@@ -123,7 +126,7 @@ export function tegn(rot) {
           );
         }
 
-        (d.uke[m.id]?.[dagIndeks] || []).forEach((e) => {
+        lesCelle(m.id, dagIndeks, uke).forEach((e) => {
           if (e.tekst) innslag.push({ type: "oppf", tid: e.tid, tekst: e.tekst });
         });
 
@@ -172,7 +175,7 @@ export function tegn(rot) {
 
         const rediger = el("button", { class: "plan-rediger", title: "Rediger" }, "✏️");
         rediger.addEventListener("click", () =>
-          apneCelle(m.id, dagIndeks, { dato, vedEndring: tegnPlan }),
+          apneCelle(m.id, dagIndeks, { dato, nokkel: uke, vedEndring: tegnPlan }),
         );
         rad.append(rediger);
 
@@ -212,7 +215,7 @@ export function tegn(rot) {
       ]),
     );
 
-    const id = middagForDag(iDag);
+    const id = middagForDag(iDag, uke);
     const o = id ? finnOppskrift(id) : null;
 
     if (o) {
@@ -221,7 +224,7 @@ export function tegn(rot) {
         el("span", { class: "nv" }, o.navn),
         el("span", { class: "ti" }, `⏱️ ${o.tid} min`),
       ]);
-      boks.addEventListener("click", () => apneOppskrift(o.id, iDag));
+      boks.addEventListener("click", () => apneOppskrift(o.id, iDag, uke));
       middagKort.append(boks);
     } else if (id) {
       middagKort.append(el("div", { class: "middag-stor" }, el("span", { class: "nv" }, id)));
@@ -237,7 +240,7 @@ export function tegn(rot) {
     }
 
     if (imorgenIndeks !== null) {
-      const imorgenId = middagForDag(imorgenIndeks);
+      const imorgenId = middagForDag(imorgenIndeks, uke);
       const im = imorgenId ? finnOppskrift(imorgenId) : null;
       middagKort.append(
         el(
@@ -267,7 +270,7 @@ export function tegn(rot) {
       ["levering", "Levering"],
       ["henting", "Henting"],
     ].forEach(([nokkel, navn]) => {
-      const v = d.uke[nokkel]?.[iDag] || {};
+      const v = lesTransport(nokkel, iDag, uke);
       const rad = el("div", { class: "transport-rad" }, [
         el("span", { class: "transport-navn" }, navn),
         el(
@@ -277,7 +280,7 @@ export function tegn(rot) {
         ),
       ]);
       rad.addEventListener("click", () =>
-        apneCelle(nokkel, iDag, { dato: dagensDato, vedEndring: tegnTransport }),
+        apneCelle(nokkel, iDag, { dato: dagensDato, nokkel: uke, vedEndring: tegnTransport }),
       );
       transportKort.append(rad);
     });
@@ -286,9 +289,9 @@ export function tegn(rot) {
 
   /* ---------- Beskjed ---------- */
   const beskjedFelt = el("textarea", { rows: "2", placeholder: "Skriv en beskjed alle bør se …" });
-  beskjedFelt.value = hentData().beskjed || "";
+  beskjedFelt.value = lesBeskjed(uke);
   beskjedFelt.addEventListener("input", () => {
-    lagreStille((d) => (d.beskjed = beskjedFelt.value));
+    settBeskjed(beskjedFelt.value, uke);
     autoHoyde(beskjedFelt, 44);
   });
 
@@ -428,7 +431,7 @@ export function tegn(rot) {
       tegnStatus();
       tegnBursdager();
     }
-    if (grunn === "beskjed") beskjedFelt.value = hentData().beskjed || "";
+    if (grunn === "beskjed") beskjedFelt.value = lesBeskjed(uke);
   });
 
   return () => avslutt();

@@ -12,7 +12,7 @@ import { finnOppskrift, skaler } from "../data/oppskrifter.js";
 import { settMiddag, dagerSidenSist, antallGanger } from "./middag.js";
 import { leggOppskrift } from "./handleliste.js";
 
-export function apneOppskrift(rettId, dag = null) {
+export function apneOppskrift(rettId, dag = null, nokkel = undefined) {
   const o = finnOppskrift(rettId);
   if (!o) return;
 
@@ -74,7 +74,7 @@ export function apneOppskrift(rettId, dag = null) {
       const velg = el("button", { class: "btn" }, "✓ Velg denne");
       velg.addEventListener("click", () => {
         const maalDag = dag !== null ? dag : +dagVelger.value;
-        settMiddag(maalDag, o.id);
+        settMiddag(maalDag, o.id, nokkel);
         varsle("middag");
         lukk();
         toast(`${o.navn} satt til ${UKEDAGER[maalDag]} ✓`);
