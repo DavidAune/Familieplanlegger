@@ -324,3 +324,98 @@
   background: linear-gradient(90deg, var(--skog-lys), var(--skog));
   transition: width 0.3s ease;
 }
+
+/* ---------- Ukesrapport ---------- */
+.rapport-beskjed {
+  background: var(--amber-bg);
+  border-left: 4px solid var(--amber);
+  border-radius: var(--r-liten);
+  padding: 10px 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.rapport-dag {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linje);
+  align-items: start;
+}
+
+.rapport-dag:last-of-type {
+  border-bottom: none;
+}
+
+.rapport-dag.idag {
+  background: var(--skog-bg);
+  border-radius: var(--r-liten);
+  padding: 10px;
+  margin: 0 -10px;
+}
+
+.rapport-dagnavn {
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rapport-dato {
+  font-size: 12px;
+  color: var(--ink2);
+  font-weight: 700;
+}
+
+.rapport-innhold {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rapport-linje {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.rapport-linje.svak {
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.rapport-linje.middag {
+  font-weight: 700;
+  color: var(--skog);
+}
+
+.rapport-linje.bursdag {
+  font-weight: 800;
+  color: var(--gul-tekst);
+  background: var(--gul);
+  border-radius: 999px;
+  padding: 2px 10px;
+  align-self: flex-start;
+}
+
+.rapport-navn {
+  font-weight: 800;
+  margin-right: 6px;
+}
+
+.rapport-mangler {
+  margin-top: 14px;
+  background: var(--rod-bg);
+  color: var(--rod);
+  border-radius: var(--r-liten);
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .rapport-dag {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

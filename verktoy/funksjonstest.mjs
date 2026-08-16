@@ -161,6 +161,19 @@ sjekk("Ukeplan: neste uke husker det som ble lagt inn", nesteIgjen.includes("Tre
 await side.click(".ukevelger .btn:has-text('Denne uka')");
 await side.waitForTimeout(200);
 
+/* ---------- 4d. Ukesrapport ---------- */
+await gaa("ukeplan");
+await side.click(".uke-verktoy .btn:has-text('Ukesrapport')");
+await side.waitForSelector(".ukesrapport", { timeout: 4000 });
+const rapport = await side.innerText(".modal");
+sjekk(
+  "Ukesrapport: viser uka med innhold",
+  rapport.includes("Ukesrapport") && rapport.includes("Hjemmekontor"),
+  rapport.slice(0, 80).replace(/\n/g, " "),
+);
+await side.keyboard.press("Escape");
+await side.waitForTimeout(200);
+
 /* ---------- 5. Handleliste bygges fra ukas middager ---------- */
 await gaa("handleliste");
 await side.click(".btn:has-text('Hent fra ukas middager')");

@@ -1,168 +1,135 @@
-# Spørsmål til deg, og hva jeg har antatt
+# Status og neste steg
 
-Du ba meg ta valgene som trengtes og ha spørsmålene klare til i morgen.
-Her er begge deler. **Du trenger ikke svare på alt** – ta det du bryr deg om,
-så tar vi resten senere.
-
----
-
-## 1. Det viktigste spørsmålet: skal planen deles mellom enheter?
-
-Dette er den ene tingen jeg ikke kunne bestemme for deg, fordi svaret endrer
-hvordan appen bygges videre.
-
-Slik det er nå (og slik den gamle appen var): **all data ligger lokalt i én
-nettleser på én enhet.** Legger du inn middagen på PC-en, ser du den ikke på
-telefonen. Maria ser ikke det du skriver.
-
-Tre veier videre:
-
-| Alternativ | Hva det gir | Hva det koster |
-|---|---|---|
-| **A. La det være** | Ingenting å drifte. Du kan eksportere/importere JSON manuelt. | Ingen deling. |
-| **B. Sky-lagring (anbefalt)** | Alle i familien ser det samme, oppdatert i sanntid. Fungerer på telefon, nettbrett og PC. | Krever en gratis konto hos f.eks. Supabase eller Firebase. Jeg setter opp resten. |
-| **C. Egen liten server** | Full kontroll. | Du må ha et sted å kjøre den. |
-
-Jeg har lagt all lagring i **én fil** (`src/kjerne/lager.js`) nettopp for at
-overgangen til B skal være en avgrenset jobb og ikke en omskriving.
-
-**Spørsmål:** vil du at jeg går videre med B? Og i så fall – skal alle i
-familien ha samme tilgang, eller skal barna ha en enklere/begrenset visning?
+Oppdatert etter svarene dine. Dette er hva som er gjort, hva du må gjøre, og
+hva som står igjen.
 
 ---
 
-## 2. Skal appen legges ut på nett?
+## 🔴 Det du må gjøre
 
-Jeg har lagt inn en ferdig GitHub Actions-arbeidsflyt som bygger og publiserer
-til GitHub Pages. Den gjør ingenting før du slår på Pages i repoet:
+**Sette opp databasen, så deling faktisk virker.** Alt annet er klart – appen
+har innlogging og synkronisering, men tabellene og brukerne må opprettes én
+gang i Supabase.
 
-> Settings → Pages → Build and deployment → Source: **GitHub Actions**
+Framgangsmåten står i [`supabase/OPPSETT.md`](./supabase/OPPSETT.md). Kort
+fortalt: kjør `supabase/skjema.sql` i SQL Editor, lag brukere for deg og
+Maria under Authentication, og knytt dem til familien med en liten SQL-snutt.
+Det tar noen minutter.
 
-Adressen blir da `https://davidaune.github.io/Familieplanlegger/`.
+Prosjektet ditt (`yionzemismwdibteewir`, Stockholm) og nøkkelen ligger allerede
+i `src/sky-config.js`.
 
-Merk: repoet har foreløpig ingen `main`-gren – alt ligger på grenen
-`claude/familieapp-refactor-csai4i`. Arbeidsflyten kjører på `main`, så den
-starter først når du fletter inn koden (eller sier fra, så gjør jeg det).
-
-**Spørsmål:** vil du at den skal ligge åpent på nett? Alternativt kan vi holde
-den privat og heller kjøre den lokalt. Merk at innholdet uansett ligger lokalt i
-nettleseren, så en offentlig adresse betyr ikke at planen deres er offentlig –
-men hvem som helst kan åpne selve appen.
-
----
-
-## 3. Ukeplanen viser fortsatt bare denne uka
-
-Sånn var det i den gamle appen også: én uke om gangen, og på mandag «flytter»
-alt seg. Det betyr at det du skrev inn forrige uke fortsatt står der.
-
-**Spørsmål:** vil du kunne bla fram og tilbake mellom uker, og at hver uke lagres
-for seg? Det er fullt mulig, men det er en endring i datamodellen som jeg ikke
-ville gjøre uten at du var med på det.
+**Slå på GitHub Pages** hvis appen skal ligge på nett: Settings → Pages →
+Source: GitHub Actions. Arbeidsflyten venter på at koden flettes inn i `main`.
 
 ---
 
-## 4. Spond-kalenderen
+## ✅ Gjort etter svarene dine
 
-Kalenderfunksjonen er uendret, men jeg har ikke kunnet teste den – det krever din
-faktiske .ics-lenke. Spond sender ikke CORS-headere, så den må sannsynligvis
-hentes gjennom en proxy (feltet ligger i Innstillinger).
+**1. Deling mellom enheter.** Familien ser den samme planen. Endringer lastes
+opp etter ca. ett sekund og kommer ned på de andre enhetene med én gang. Merke
+øverst til høyre viser om det virker.
 
-**Spørsmål:** har du en .ics-lenke som virker? Da tester jeg den, og finner en
-proxy som er stabil. Hvis vi går for sky-lagring (punkt 1), kan henting av
-kalenderen skje der i stedet – da forsvinner proxy-problemet helt.
+**2. Passord.** Jeg tok det med nå framfor til slutt. Grunnen: når appen ligger
+åpent på nett og alle deler én database, ville planen ellers vært skrivbar for
+hvem som helst som fant adressen. Innlogging er e-post + passord per person, og
+databasen har radsikkerhet slik at man bare ser sin egen familie. Vil man kjøre
+appen bare på én enhet, finnes «Bruk bare på denne enheten» på
+innloggingsskjermen.
 
----
+**3. Bla mellom uker.** Ukeplanen og middagssiden har piler for forrige/neste
+uke. Hver uke lagres for seg, så du kan forberede neste uke uten å rote til
+denne. I dag-siden ser alltid på inneværende uke. Søndagsplanleggingen gjør
+neste uke klar når du planlegger i helga. Nye uker fylles automatisk med
+familiens vanlige levering og henting man–fre.
 
-## 5. Skoleruten
+**6.1 Samvær på enkeltdager.** Turnusen er som før (partallsuke fra onsdag,
+oddetallsuke mandag–tirsdag), men trykker du på en rute i ukeplanen kan du
+overstyre akkurat den dagen. Avvik markeres med ✎, og kan settes tilbake til
+turnusen igjen.
 
-Ferieperiodene for 2025/26 er de samme som lå i den gamle appen, og er fortsatt
-merket **«antatt»**. Jeg har bevisst *ikke* lagt inn 2026/27, fordi jeg ikke har
-en kilde å stole på, og gjettede skoleferier er verre enn ingen.
+**6.2 John og Pernille** er merket slik at de ikke får egne faner på oppgave-
+og ryddesidene. De vises fortsatt i ukeplanen. Endres under Familie.
 
-**Spørsmål:** har du den offisielle skoleruta (PDF eller lenke)? Da legger jeg
-den inn korrekt. Du kan også importere en CSV med `dato,årsak` under
-Innstillinger.
+**6.3 Barnehage/fri-visning.** Medlemmer kan merkes som barnehagebarn og får da
+«Barnehage» eller «Fri – årsak» på samme måte som skoleelever. Barnehagens
+fridager legges inn under Innstillinger.
 
----
+**6.4 Handlelista** sorteres nå etter Rema 1000 sin butikkrekkefølge. OBS, Meny
+og nettbutikk kan velges under Innstillinger → Handling.
 
-## 6. Mindre spørsmål
+**6.5 Ryddefristen** kan endres: både ukedag og om den gjelder oddetallsuker,
+partallsuker eller hver uke. Beløpet kunne allerede endres.
 
-1. **Samværsregelen.** Jeg har beholdt regelen fra den gamle appen: partallsuke =
-   hjemme fra onsdag og uka ut, oddetallsuke = hjemme mandag og tirsdag.
-   Stemmer det? Byttedagen kan nå endres per barn under Familie.
+**6.6 Forslagsboksen** går fortsatt til deg.
 
-2. **John og Pernille** står som «barn» og har fått egne oppgave- og
-   ryddesider. Er de store nok til det, eller skal de skjules der?
-   (De vises fortsatt i ukeplanen uansett.)
-
-3. **Barnehage kontra skole.** Nå er det bare Josefine som er merket
-   «skoleelev». Skal John og Pernille ha en tilsvarende «Barnehage/Fri»-visning
-   basert på barnehagens ferier?
-
-4. **Handlelista** er sortert etter en generisk butikkrekkefølge (frukt/grønt →
-   brød → kjøtt/fisk → meieri → tørrvarer → frys). Handler dere fast et sted,
-   kan jeg tilpasse rekkefølgen til den butikken.
-
-5. **Ryddebelønningen** er fortsatt 25 kr med frist tirsdag i oddetallsuker, men
-   beløpet kan nå endres i Innstillinger. Skal fristen også kunne endres?
-
-6. **Forslagsboksen** sender fortsatt til `david.e.aune@gmail.com`. Skal den bli
-   værende?
-
-7. **Varsler.** Vil du ha påminnelser på telefonen (f.eks. «husk fotballsko» kl.
-   07 på treningsdager)? Det krever at appen er installert som app, og fungerer
-   best sammen med sky-lagring.
+**Ukesrapport.** Knappen «📋 Ukesrapport» på ukeplanen (og siste steg i
+søndagsplanleggingen) gir en oppsummering av uka: hvem gjør hva hver dag,
+levering og henting, middager, bursdager og ukens beskjed. Den kan deles som
+melding eller skrives ut og henges på kjøleskapet.
 
 ---
 
-## Hva jeg har antatt og gjort uten å spørre
+## 💬 Svar på spørsmålet ditt om varsler
 
-**Teknologi**
-- Vanlig JavaScript med ES-moduler og Vite som byggeverktøy. Ingen React eller
-  andre rammeverk – koden ligner mest mulig på den du hadde fra før, bare delt
-  opp. Det gjør det lettere for både deg og meg å endre i den senere.
-- Hash-ruting (`#/ukeplan`) slik at appen kan ligge hvor som helst uten
-  serveroppsett.
-- Hver side lastes først når du går til den.
+Du spurte om det er rett fram. **Nei, det er den mest kompliserte tingen på
+lista** – ikke umulig, men den eneste som krever noe som kjører døgnet rundt.
 
-**Data**
-- Samme lagringsnøkkel som før (`familieplanlegger_v1`), så eksisterende data på
-  maskinen din leses inn og oppgraderes automatisk. Oppgraderingen har egne
-  tester som sjekker at ingenting går tapt.
-- Familiemedlemmer er nå objekter med id, navn, emoji, farge og rolle, i stedet
-  for en liste med navn. Det er dette som gjør at appen ikke lenger er låst til
-  akkurat deres fem navn.
-- Alt som het «Josefine» i koden er gjort generelt: samvær, skole, oppgaver og
-  rydding gjelder nå det barnet du velger.
+Grunnen er at nettapper ikke kan vekke seg selv. Et ekte varsel på telefonen
+krever tre ting: at appen er installert på hjemskjermen (på iPhone er dette et
+krav), et abonnement per enhet med krypteringsnøkler, og en tjeneste som våkner
+til rett tid og sender. Det siste er jobben – appen din kan ikke gjøre det selv.
 
-**Én bevisst endring i oppførsel**
-- Tømmer du en levering- eller henting-rute, blir den stående tom. Den gamle
-  appen fylte inn standardverdien igjen ved hver innlasting, så en tømt rute kom
-  alltid tilbake.
+To lettere varianter som gir mye av nytten:
 
-**Nytt jeg tok med fordi jeg tror dere får bruk for det**
-- I dag-side som samler alt som gjelder nå
-- Handleliste som egen side, med butikksortering og sammenslåing av like varer
-- Middagshistorikk, så appen foreslår det dere ikke har spist på lenge
-- Egne oppskrifter
-- Bursdager
-- Mørk modus og storskjermmodus (for et nettbrett på kjøkkenet)
-- Installerbar app som virker uten nett
+- **Påminnelse i appen.** Står appen oppe på et kjøkkenbrett, kan den si fra
+  når noe nærmer seg. Enkelt, men bare der appen er åpen.
+- **Ukesrapport på e-post søndag kveld.** Kan settes opp som en planlagt jobb
+  i Supabase. Ikke et varsel, men treffer alle, og er langt mindre arbeid.
+
+Ekte push kan vi ta senere hvis dere savner det.
 
 ---
 
-## Ideer jeg *ikke* har gjennomført
+## 💬 Svar om middagsavstemning
 
-Sier du fra, tar jeg dem:
+Du spurte om det virker slik vi har det i dag. Nå gjør det det – i og med at
+alle ser samme data i sanntid, kan barna stemme fra sin egen enhet og stemmene
+dukker opp hos deg med én gang. Det var dette som manglet før. Funksjonen er
+ikke bygget ennå, men grunnlaget er på plass.
 
-- **Ukesrapport til familien** – en oppsummering søndag kveld: hva skjer neste
-  uke, hvem henter når, hva står på middagsmenyen.
-- **Feriemodus** – egen visning for ferier med pakkelister og reiseplan.
-- **Bilderamme** – bildeplan-modulen kunne vist familiebilder når appen står
-  ubrukt på et kjøkkenbrett.
-- **Legekontor/tannlege-oversikt** – neste avtale per person.
-- **Strømpris i dag** – enkel graf, samme type åpne data som været.
-- **Middagsavstemning** – barna stemmer på ukens middag fra sin egen enhet
-  (krever sky-lagring).
-- **Kvitteringsskanning til handlelista** – litt gøy, men mest jobb.
+---
+
+## 📋 Står igjen
+
+Fra ideene dine, i den rekkefølgen jeg ville tatt dem:
+
+1. **Feriemodus** – egen visning for ferier med pakkeliste og reiseplan
+2. **Middagsavstemning** – barna stemmer på ukens middag fra egen enhet
+3. **Bilderamme** – familiebilder når appen står ubrukt på kjøkkenbrettet
+4. **Ukesrapport på e-post** søndag kveld (se over)
+
+Og fra tidligere, som venter på deg:
+
+- **Spond-kalenderen** – jeg trenger .ics-lenken for å teste den
+- **Skoleruta** – periodene for 2025/26 er fortsatt merket «antatt» og bør
+  kontrolleres mot den offisielle ruta
+- **Legekontor/tannlege** – du sa dere legger dette inn selv, så jeg lar det
+  ligge
+
+Strømpris og kvitteringsskanning er strøket, som avtalt.
+
+---
+
+## Teknisk, kort
+
+- Vanlig JavaScript med ES-moduler, Vite som byggeverktøy, ingen rammeverk
+- Planen ligger per uke (`uker["2026-W33"]`), lokalt i nettleseren og i
+  Supabase når deling er på
+- Supabase-biblioteket lastes bare hvis man logger inn, så appen er like lett
+  som før for de som kjører lokalt
+- 20 enhetstester på datamodellen og 22 tester som klikker seg gjennom appen i
+  en ekte nettleser
+- Konflikthåndtering: siste skriving vinner. Fordi endringer sendes og mottas
+  i løpet av et sekund er vinduet lite, men redigerer to personer samme rute
+  samtidig, er det den siste som blir stående.

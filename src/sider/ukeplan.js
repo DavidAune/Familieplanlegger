@@ -32,6 +32,7 @@ import { apneEvent } from "../funksjoner/eventmodal.js";
 import { apneOppskrift } from "../funksjoner/oppskriftmodal.js";
 import { middagForDag } from "../funksjoner/middag.js";
 import { settInnFaste } from "../funksjoner/faste.js";
+import { visUkesrapport } from "../funksjoner/ukesrapport.js";
 import { settOppDrag, brukRekkefolge } from "../funksjoner/moduler.js";
 import { hentKalender } from "../tjenester/ical.js";
 import { hentDagsvarsel } from "../tjenester/vaer.js";
@@ -116,6 +117,11 @@ export function tegn(rot) {
         },
       },
       "🔄 Oppdater kalender",
+    ),
+    el(
+      "button",
+      { class: "btn sek liten", onclick: () => visUkesrapport(nokkel) },
+      "📋 Ukesrapport",
     ),
     el(
       "span",

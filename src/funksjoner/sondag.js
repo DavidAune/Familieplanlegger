@@ -22,6 +22,7 @@ import { middagForDag } from "./middag.js";
 import { settInnFaste } from "./faste.js";
 import { byggFraUka } from "./handleliste.js";
 import { hentKalender } from "../tjenester/ical.js";
+import { visUkesrapport } from "./ukesrapport.js";
 
 export function apneSondagsplanlegging() {
   const d = hentData();
@@ -181,6 +182,22 @@ export function apneSondagsplanlegging() {
         varsle("beskjed");
       });
       kropp.append(beskjed);
+
+      /* --- 6. Del rapporten --- */
+      kropp.append(el("h4", {}, "6. Send ut ukas plan"));
+      kropp.append(
+        el(
+          "button",
+          {
+            class: "btn sek liten",
+            onclick: () => {
+              lukk();
+              visUkesrapport(nokkel);
+            },
+          },
+          "📋 Se ukesrapporten",
+        ),
+      );
 
       kropp.append(
         el("div", { class: "modal-knapper" }, [
